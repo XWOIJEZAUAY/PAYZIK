@@ -47,6 +47,21 @@ export function CardScanSheet({
     async (raw: string): Promise<{ card: WalletCard; balanceKnown: boolean } | null> => {
       const parsed = parseCardQr(raw);
       if (parsed.cardId) {
+        if (cloud && parsed.code) {
+          const res = await findCardByCode(parsed.code);
+          if (res.ok) {
+            return {
+              card: {
+                id: res.data.id || parsed.cardId,
+                code: res.data.code || parsed.code,
+                name: res.data.owner_name || res.data.name || "Carte PAYZIK",
+                balanceDh: res.data.balance_dh,
+                createdAt: new Date().toISOString(),
+              },
+              balanceKnown: true,
+            };
+          }
+        }
         return {
           card: {
             id: parsed.cardId,
@@ -255,7 +270,7 @@ export function CardScanSheet({
           <div className="mt-2 flex items-end justify-between border-t border-[#E9DDF2] pt-2">
             <span className="text-[11px] text-[#81748A]">Solde disponible</span>
             <span className="font-mono text-[17px] font-bold text-[#059669]">
-              {balanceKnown ? fmtDh(card.balanceDh) : "Vérifié en caisse"}
+              {balanceKnown ? fmtDh(card.balanceDh) : "Contrôle en base au paiement"}
             </span>
           </div>
           <div className="flex items-end justify-between">
