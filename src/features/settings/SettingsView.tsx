@@ -33,7 +33,7 @@ export function SettingsView({ store }: { store: Store }) {
         </div>
         <div className="flex items-center justify-between text-sm">
           <span className="font-semibold text-slate-600">Persistance</span>
-          <span className="font-bold text-ink">localStorage (démo)</span>
+          <span className="font-bold text-ink">Supabase + cache local</span>
         </div>
       </Card>
 

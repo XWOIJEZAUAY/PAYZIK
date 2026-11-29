@@ -308,7 +308,7 @@ export async function signIn(email: string, password: string): Promise<{ ok: boo
 
 export async function signInWithGoogle(): Promise<{ ok: boolean; error?: string }> {
   const sb = getClient();
-  if (!sb) return { ok: false, error: "Supabase non configuré (mode démo)" };
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: window.location.origin },
