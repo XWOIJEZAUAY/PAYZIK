@@ -174,6 +174,8 @@ export function MerchantSpace({
   notify,
   user,
   shopRevision = 0,
+  notificationCount,
+  onOpenNotifications,
 }: {
   store: StoreType;
   tab: MerchantTab;
@@ -182,6 +184,8 @@ export function MerchantSpace({
   notify: (m: string) => void;
   user?: Profile;
   shopRevision?: number;
+  notificationCount: number;
+  onOpenNotifications: () => void;
 }) {
   const [shopName, setShopName] = useState("Ma boutique");
   const [shopCity, setShopCity] = useState("");
@@ -226,7 +230,8 @@ export function MerchantSpace({
       <MerchantHeader
         name={storeName}
         city={shopCity}
-        onProfile={onProfile}
+        onNotifications={onOpenNotifications}
+        notificationCount={notificationCount}
         image={shopImage ?? user?.image ?? null}
       />
       <main
@@ -787,20 +792,31 @@ function MerchantProfile({
 function MerchantHeader({
   name,
   city,
-  onProfile,
+  onNotifications,
+  notificationCount,
   image,
 }: {
   name: string;
   city: string;
-  onProfile: () => void;
+  onNotifications: () => void;
+  notificationCount: number;
   image?: string | null;
 }) {
   return (
     <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#E91E83] via-[#D41874] to-[#51206F] px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-white">
       <span className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-white/10" />
       <div className="relative flex items-center gap-2.5">
-        <button onClick={onProfile} aria-label="Ma boutique" className="shrink-0 rounded-2xl ring-2 ring-white/60 active:scale-95">
+        <button
+          onClick={onNotifications}
+          aria-label="Notifications"
+          className="relative shrink-0 rounded-2xl ring-2 ring-white/60 active:scale-95"
+        >
           <Avatar name={name} image={image} square />
+          {notificationCount > 0 && (
+            <span className="absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
+              {Math.min(notificationCount, 99)}
+            </span>
+          )}
         </button>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/75">PAYZIK Business</p>
@@ -808,11 +824,16 @@ function MerchantHeader({
           {city && <p className="truncate text-[10px] text-white/70">{city}</p>}
         </div>
         <button
-          onClick={onProfile}
-          aria-label="Notifications et profil"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur active:scale-95"
+          onClick={onNotifications}
+          aria-label="Notifications"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 backdrop-blur active:scale-95"
         >
           <Bell size={18} />
+          {notificationCount > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
+              {Math.min(notificationCount, 99)}
+            </span>
+          )}
         </button>
       </div>
     </header>

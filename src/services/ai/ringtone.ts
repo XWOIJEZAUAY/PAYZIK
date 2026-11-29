@@ -34,6 +34,25 @@ export class Ringtone {
     });
   }
 
+  /** Carillon PAYZIK (3 notes montantes) pour une notification. */
+  notification() {
+    const ctx = this.ensure();
+    const t = ctx.currentTime;
+    [784, 988, 1175].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      const start = t + i * 0.09;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(0.14, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.28);
+    });
+  }
+
   /** Sonnerie continue (double ton 440+480 Hz façon fixe, cycle 1,2s / 1,8s). */
   start() {
     this.stop();
