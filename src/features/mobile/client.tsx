@@ -38,7 +38,7 @@ import { listActiveOffers, type ShopOffer } from "../../services/backend/payzikO
 import { listPartnerAds, type PartnerAd } from "../../services/backend/payzikPartnerAds";
 import type { Ad } from "../../types";
 import { fmtDh } from "../../lib/format";
-import type { Profile } from "../../services/auth";
+import { getSupabaseClient, type Profile } from "../../services/auth";
 import type { Establishment } from "../../types";
 import { CloudRechargePanel } from "../customer/CloudRechargePanel";
 import { ClientCatalog } from "./ClientCatalog";
@@ -83,18 +83,25 @@ function useRealNetwork(): RealNetwork {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+    const load = async () => {
       const [s, o, p] = await Promise.all([
         listShops(),
         listActiveOffers(),
         listPartnerAds("home"),
       ]);
       if (!alive) return;
-      const offerByShop = new Map<string, ShopOffer>();
-      if (o.ok) o.data.forEach((x) => { if (!offerByShop.has(x.shop_id)) offerByShop.set(x.shop_id, x); });
+      const offersByShop = new Map<string, ShopOffer[]>();
+      if (o.ok) o.data.forEach((x) => {
+        const list = offersByShop.get(x.shop_id) ?? [];
+        list.push(x);
+        offersByShop.set(x.shop_id, list);
+      });
       if (s.ok) {
         setShops(s.data.map((x) => {
-          const offer = offerByShop.get(x.id);
+          const promo = (offersByShop.get(x.id) ?? [])
+            .map((v) => v.title || v.discount_label)
+            .filter(Boolean)
+            .join(" • ");
           return {
             id: x.id,
             name: x.shop_name,
@@ -107,15 +114,27 @@ function useRealNetwork(): RealNetwork {
             tags: [],
             cashbackPct: 0,
             distanceKm: 0,
-            promo: offer?.discount_label ?? offer?.title,
+            promo: promo || undefined,
             tone: "amber" as const,
           };
         }));
       }
       if (o.ok) setOffers(o.data);
       if (p.ok) setPartnerAds(p.data);
-    })();
-    return () => { alive = false; };
+    };
+    void load();
+
+    // Les offres publiées par le marchand doivent apparaître sans attendre un rechargement.
+    const sb = getSupabaseClient();
+    const channel = sb
+      ?.channel("client-network")
+      .on("postgres_changes", { event: "*", schema: "public", table: "shop_offers" }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "shops" }, () => void load())
+      .subscribe();
+    return () => {
+      alive = false;
+      if (sb && channel) void sb.removeChannel(channel);
+    };
   }, []);
 
   const ads: Ad[] = offers.slice(0, 4).map((o) => ({
