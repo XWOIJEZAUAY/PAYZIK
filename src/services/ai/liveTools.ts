@@ -34,7 +34,10 @@ export function createLiveToolHandlers(getStore: () => Store) {
     );
   };
 
-  const handlers: Record<string, (args: Record<string, unknown>) => ToolOutcome> = {
+  const handlers: Record<
+    string,
+    (args: Record<string, unknown>) => ToolOutcome | Promise<ToolOutcome>
+  > = {
     addProduct: (args) => {
       const name = String(args.name ?? "");
       const qty = Math.max(1, Number(args.qty) || 1);
@@ -155,7 +158,7 @@ export function createLiveToolHandlers(getStore: () => Store) {
       };
     },
     /** Paiement du panier par carte rechargeable : code/QR obligatoire. */
-    payWithCard: (args) => {
+    payWithCard: async (args) => {
       const cur = getStore();
       const card = findCardByArg(args);
       if (!card)
@@ -165,11 +168,11 @@ export function createLiveToolHandlers(getStore: () => Store) {
         };
       if (cur.cart.length === 0)
         return { data: { ok: false, error: "panier vide" }, message: "Panier vide, rien à payer" };
-      const sale = cur.checkoutWithCard(card.id);
+      const sale = await cur.checkoutWithCard(card.id);
       if (!sale)
         return {
           data: { ok: false, error: "solde insuffisant" },
-          message: `Solde insuffisant sur ${card.name} (${fmtDh(card.balanceDh)} pour ${fmtDh(cur.cartTotal)}).`,
+          message: `Solde insuffisant sur ${card.name} ou vente non enregistrée (${fmtDh(card.balanceDh)} pour ${fmtDh(cur.cartTotal)}).`,
         };
       return {
         data: {
@@ -281,7 +284,7 @@ export function createLiveToolHandlers(getStore: () => Store) {
           : undefined,
       };
     },
-    checkout: (args) => {
+    checkout: async (args) => {
       const cur = getStore();
       const raw = String(args.method ?? "cash");
       const method = raw === "card" || raw === "wallet" ? "card" : raw === "kridi" ? "kridi" : "cash";
@@ -295,7 +298,7 @@ export function createLiveToolHandlers(getStore: () => Store) {
           };
         if (cur.cart.length === 0)
           return { data: { ok: false, error: "panier vide" }, message: "Panier vide, rien à encaisser" };
-        const sale = cur.checkoutWithCard(card.id);
+        const sale = await cur.checkoutWithCard(card.id);
         if (!sale)
           return {
             data: { ok: false, error: "solde insuffisant" },
@@ -318,9 +321,9 @@ export function createLiveToolHandlers(getStore: () => Store) {
         clientId = cl.id;
         clientName = cl.name;
       }
-      const sale = cur.checkout(method, clientId);
+      const sale = await cur.checkout(method, clientId);
       if (!sale)
-        return { data: { ok: false, error: "panier vide" }, message: "Panier vide, rien à encaisser" };
+        return { data: { ok: false, error: "panier vide" }, message: "Panier vide ou enregistrement impossible." };
       const label = method === "kridi" ? `kridi ${clientName}` : "espèces";
       return {
         data: { ok: true, ticket: sale.ticketNo, totalDh: sale.totalDh, method },

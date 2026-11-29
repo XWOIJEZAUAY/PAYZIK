@@ -100,7 +100,10 @@ export function LiveVoiceModal({
       );
     };
 
-    const toolHandlers: Record<string, (args: Record<string, unknown>) => Outcome> = {
+    const toolHandlers: Record<
+      string,
+      (args: Record<string, unknown>) => Outcome | Promise<Outcome>
+    > = {
       addProduct: (args) => {
         const name = String(args.name ?? "");
         const qty = Math.max(1, Number(args.qty) || 1);
@@ -152,7 +155,7 @@ export function LiveVoiceModal({
           products: chips.length ? chips : undefined,
         };
       },
-      checkout: (args) => {
+      checkout: async (args) => {
         const cur = storeRef.current;
         const raw = String(args.method ?? "cash");
         const method = raw === "card" ? "card" : raw === "kridi" ? "kridi" : "cash";
@@ -168,8 +171,8 @@ export function LiveVoiceModal({
           clientId = cl.id;
           clientName = cl.name;
         }
-        const sale = cur.checkout(method, clientId);
-        if (!sale) return { data: { ok: false, error: "panier vide" }, message: "Panier vide, rien à encaisser" };
+        const sale = await cur.checkout(method, clientId);
+        if (!sale) return { data: { ok: false, error: "panier vide" }, message: "Panier vide ou enregistrement impossible." };
         const label =
           method === "card" ? "carte" : method === "kridi" ? `kridi ${clientName}` : "espèces";
         return {
@@ -344,7 +347,7 @@ export function LiveVoiceModal({
           addMsg("tool", `Outil inconnu : ${call.name}`);
           return { ok: false, error: `unknown tool ${call.name}` };
         }
-        const outcome = handler(call.args);
+        const outcome = await handler(call.args);
         if (outcome.message) addMsg("tool", outcome.message, outcome.products);
         return outcome.data;
       },
@@ -417,8 +420,8 @@ export function LiveVoiceModal({
     onClose();
   };
 
-  const payNow = (method: "cash" | "card" | "kridi", clientId?: string) => {
-    const sale = storeRef.current.checkout(method, clientId);
+  const payNow = async (method: "cash" | "card" | "kridi", clientId?: string) => {
+    const sale = await storeRef.current.checkout(method, clientId);
     if (!sale) return;
     const label = method === "cash" ? "Espèces" : method === "card" ? "Carte" : "Crédit";
     setPaidLabel(`${fmtDh(sale.totalDh)} · ${label}`);

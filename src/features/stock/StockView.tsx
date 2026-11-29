@@ -235,8 +235,12 @@ function ProductEditor({
             <Button
               variant="danger"
               className="!px-3"
-              onClick={() => {
-                store.removeProduct(product.id);
+              onClick={async () => {
+                const ok = await store.removeProduct(product.id);
+                if (!ok) {
+                  setErr("Suppression impossible. Produit conservé.");
+                  return;
+                }
                 onClose();
               }}
             >

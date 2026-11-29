@@ -118,7 +118,7 @@ export function AgentChat({
       onToolCall: async (call) => {
         const handler = handlers[call.name];
         if (!handler) return { ok: false, error: `unknown tool ${call.name}` };
-        const outcome = handler(call.args);
+        const outcome = await handler(call.args);
         if (outcome.products?.length) {
           say({
             role: "agent",

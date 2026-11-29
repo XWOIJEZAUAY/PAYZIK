@@ -6,6 +6,7 @@ import {
   publishProduct,
   resetPrimaryShopCache,
 } from "../services/backend/payzikCatalog";
+import { recordSale } from "../services/backend/payzikSales";
 import type { CardTx, CartLine, Client, KridiEntry, Product, Sale, WalletCard } from "../types";
 
 /** Espace de stockage isolé par utilisateur (pas de données partagées ni de démo). */
@@ -127,7 +128,7 @@ export function useStore(userId = "anon") {
 
   /** Encaisse le panier (cash / carte / kridi). Retourne la vente créée. */
   const checkout = useCallback(
-    (method: Sale["method"], clientId?: string): Sale | null => {
+    async (method: Sale["method"], clientId?: string): Promise<Sale | null> => {
       if (cart.length === 0) return null;
       const lines = cart.map((l) => {
         const p = productById(l.productId)!;
@@ -136,7 +137,7 @@ export function useStore(userId = "anon") {
       const total = cartTotal;
       const client = clients.find((c) => c.id === clientId);
       const sale: Sale = {
-        id: `s-${Date.now()}`,
+        id: `s-${userId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         ticketNo,
         lines,
         totalDh: total,
@@ -144,6 +145,13 @@ export function useStore(userId = "anon") {
         clientName: client?.name,
         date: new Date().toISOString(),
       };
+
+      // Les comptes authentifiés écrivent dans PostgreSQL avant tout effet local.
+      if (/^[0-9a-f]{8}-/i.test(userId)) {
+        const saved = await recordSale(sale);
+        if (!saved.ok) return null;
+      }
+
       setSales((s) => [sale, ...s]);
       setTicketNo((n) => n + 1);
       // décrément du stock
@@ -180,7 +188,7 @@ export function useStore(userId = "anon") {
       setCart([]);
       return sale;
     },
-    [cart, cartTotal, clients, productById, products, setClients, setProducts, setSales, setTicketNo, syncProducts, ticketNo],
+    [cart, cartTotal, clients, productById, products, setClients, setProducts, setSales, setTicketNo, syncProducts, ticketNo, userId],
   );
 
   /** Annule une vente déjà confirmée (remet le stock et le kridi comme avant). */
@@ -342,10 +350,14 @@ export function useStore(userId = "anon") {
   );
 
   const removeProduct = useCallback(
-    (productId: string) => {
+    async (productId: string): Promise<boolean> => {
+      if (/^[0-9a-f]{8}-/i.test(userId)) {
+        const ok = await deletePublishedProduct(userId, productId);
+        if (!ok) return false;
+      }
       setProducts((ps) => ps.filter((p) => p.id !== productId));
       dirtyRef.current = true;
-      void deletePublishedProduct(userId, productId);
+      return true;
     },
     [setProducts, userId],
   );
@@ -430,16 +442,18 @@ export function useStore(userId = "anon") {
     [cards, recordCardTx],
   );
 
-  /** Encaisse le panier avec une carte PAYZIK : la carte doit exister en base
-   *  et avoir assez de solde. Le solde est débité en même temps que la vente. */
+  /** Encaisse le panier avec une carte locale : la vente est d'abord enregistrée,
+   *  puis la carte est débitée. Aucun débit si la vente cloud a échoué. */
   const checkoutWithCard = useCallback(
-    (cardId: string): Sale | null => {
+    async (cardId: string): Promise<Sale | null> => {
       const card = cards.find((c) => c.id === cardId);
       if (!card || cart.length === 0 || card.balanceDh < cartTotal) return null;
-      recordCardTx(cardId, "pay", cartTotal, `Ticket #${ticketNo}`);
-      return checkout("wallet");
+      const sale = await checkout("wallet");
+      if (!sale) return null;
+      recordCardTx(cardId, "pay", cartTotal, `Ticket #${sale.ticketNo}`);
+      return sale;
     },
-    [cards, cart.length, cartTotal, checkout, recordCardTx, ticketNo],
+    [cards, cart.length, cartTotal, checkout, recordCardTx],
   );
 
   const updateCard = useCallback(

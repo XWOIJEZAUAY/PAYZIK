@@ -29,6 +29,7 @@ export function PayzikMobile({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [clientTab, setClientTab] = useState<ClientTab>("home");
   const [merchantTab, setMerchantTab] = useState<MerchantTab>("home");
+  const [shopRevision, setShopRevision] = useState(0);
   const [toast, setToast] = useState("");
   const toastTimer = useRef<number | null>(null);
 
@@ -63,6 +64,7 @@ export function PayzikMobile({
               onProfile={() => setSettingsOpen(true)}
               notify={notify}
               user={user}
+              shopRevision={shopRevision}
             />
           ) : (
             <ClientSpace
@@ -81,6 +83,7 @@ export function PayzikMobile({
               user={user}
               onClose={() => setSettingsOpen(false)}
               onUpdated={onUserUpdate}
+              onShopUpdated={() => setShopRevision((n) => n + 1)}
               onLogout={onLogout}
               notify={notify}
             />

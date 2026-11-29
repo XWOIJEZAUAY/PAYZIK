@@ -83,6 +83,9 @@ export function MerchantOrders({ notify }: { notify: (m: string) => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shopIds.join(",")]);
 
+  const patchStatus = (id: string, status: PrepOrder["status"]) =>
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+
   const act = async (
     order: PrepOrder,
     status: "confirmed" | "ready" | "cancelled",
@@ -90,44 +93,49 @@ export function MerchantOrders({ notify }: { notify: (m: string) => void }) {
     setBusyId(order.id);
     let paid = false;
 
-    // Confirmer une demande « PAIEMENT-SOLDE » débite réellement la carte.
-    const payment = status === "confirmed" ? cardPayment(order.note) : null;
-    if (payment) {
-      if (!payment.cardId) {
-        setBusyId(null);
-        notify("Carte absente de la demande.");
-        return;
+    try {
+      // Les anciennes demandes « PAIEMENT-SOLDE » : débit à la confirmation.
+      const payment = status === "confirmed" ? cardPayment(order.note) : null;
+      if (payment) {
+        if (!payment.cardId) {
+          notify("Carte absente de la demande.");
+          return;
+        }
+        const pay = await payGeneralCard(
+          payment.cardId,
+          order.shop_id,
+          payment.amount,
+          `Commande ${order.id}`,
+          `prep-order-${order.id}`,
+        );
+        if (!pay.ok) {
+          notify("Paiement impossible.");
+          return;
+        }
+        paid = true;
       }
-      const pay = await payGeneralCard(
-        payment.cardId,
-        order.shop_id,
-        payment.amount,
-        `Commande ${order.id}`,
-        `prep-order-${order.id}`,
-      );
-      if (!pay.ok) {
-        setBusyId(null);
-        notify("Paiement impossible.");
-        return;
-      }
-      paid = true;
-    }
 
-    const res = await setOrderStatus(order.id, status);
-    setBusyId(null);
-    if (!res.ok) {
-      notify(paid ? "Paiement fait. Statut à vérifier." : "Action impossible.");
+      const res = await setOrderStatus(order.id, status);
+      if (!res.ok) {
+        notify(paid ? "Paiement fait. Statut à vérifier." : "Action impossible.");
+        await refresh();
+        return;
+      }
+      patchStatus(order.id, status);
+      notify(
+        status === "confirmed"
+          ? "En préparation."
+          : status === "ready"
+            ? "Prête."
+            : "Annulée.",
+      );
       await refresh();
-      return;
+    } catch {
+      notify("Action impossible.");
+      await refresh();
+    } finally {
+      setBusyId(null);
     }
-    notify(
-      status === "confirmed"
-        ? "En préparation."
-        : status === "ready"
-          ? "Prête."
-          : "Annulée.",
-    );
-    await refresh();
   };
 
   return (

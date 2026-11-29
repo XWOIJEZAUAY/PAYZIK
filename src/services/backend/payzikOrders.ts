@@ -44,7 +44,7 @@ export async function requestCardPayment(
   return createPrepOrder(
     shopId,
     [{ product_id: "amount", name: `Montant à régler ${fmtDh(amount)}`, qty: 1, priceDh: amount }],
-    `PAIEMENT-SOLDE:${amount}${cardId ? `:${cardId}` : ""}`,
+    `PAYE-SOLDE:${amount}${cardId ? `:${cardId}` : ""}`,
   );
 }
 

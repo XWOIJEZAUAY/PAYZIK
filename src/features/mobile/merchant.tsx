@@ -169,6 +169,7 @@ export function MerchantSpace({
   onProfile,
   notify,
   user,
+  shopRevision = 0,
 }: {
   store: StoreType;
   tab: MerchantTab;
@@ -176,6 +177,7 @@ export function MerchantSpace({
   onProfile: () => void;
   notify: (m: string) => void;
   user?: Profile;
+  shopRevision?: number;
 }) {
   const [shopName, setShopName] = useState("Ma boutique");
   const [shopCity, setShopCity] = useState("");
@@ -195,7 +197,7 @@ export function MerchantSpace({
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [shopRevision]);
 
   const storeName = shopName;
 
@@ -332,11 +334,11 @@ function MerchantHome({
     .slice(0, 4);
 
   const sections: { id: MerchantTab; label: string; sub: string; icon: typeof Wallet; tone: string }[] = [
+    { id: "bilan", label: "Bilan", sub: "Statistiques", icon: TrendingUp, tone: "bg-[#FCEAF4] text-[#E91E83]" },
     { id: "cartes", label: "Cartes", sub: "Cartes PAYZIK", icon: CreditCard, tone: "bg-[#FCEAF4] text-[#E91E83]" },
     { id: "recharges", label: "Demandes", sub: "Recharges", icon: Wallet, tone: "bg-[#F1E5FA] text-[#8136A8]" },
     { id: "promos", label: "Promos", sub: "Offres actives", icon: Zap, tone: "bg-[#FCEAF4] text-[#F43F9E]" },
     { id: "orders", label: "Commandes", sub: "À préparer", icon: ClipboardList, tone: "bg-[#F1E5FA] text-[#51206F]" },
-    { id: "bilan", label: "Bilan", sub: "Statistiques", icon: TrendingUp, tone: "bg-[#FCEAF4] text-[#E91E83]" },
   ];
 
   return (
@@ -402,7 +404,7 @@ function MerchantHome({
         ))}
       </section>
 
-      <section className="grid grid-cols-2 gap-2">
+      <section className="grid grid-cols-2 gap-2 pb-16">
         {sections.map((s, i) => (
           <button
             key={s.id}
@@ -651,7 +653,7 @@ function MerchantClients({
             store.addClient(name.trim());
             setName("");
             setAddOpen(false);
-            notify("Client ajouté");
+            notify("Client ajouté sur cet appareil");
           }}
         >
           <Plus size={15} /> Ajouter le client
@@ -913,7 +915,7 @@ function Caisse({
       onToolCall: async (call) => {
         const handler = handlers[call.name];
         if (!handler) return { ok: false, error: "outil inconnu" };
-        const outcome = handler(call.args);
+        const outcome = await handler(call.args);
         const chips: VoiceChip[] = (outcome.products ?? [])
           .map((ref) => {
             const p = storeRef.current.productById(ref.productId);
@@ -953,20 +955,26 @@ function Caisse({
 
   /** Encaissement confirmé : on garde la vente pour pouvoir l'annuler après coup.
    *  Une carte PAYZIK est toujours vérifiée en base et débitée avant la vente. */
-  const finalize = (
+  const finalize = async (
     method: "cash" | "card" | "kridi" | "wallet",
     clientId?: string,
     cardId?: string,
   ) => {
-    const sale = cardId ? store.checkoutWithCard(cardId) : store.checkout(method, clientId);
+    if (store.cart.length === 0) {
+      notify("Panier vide");
+      return;
+    }
+    const sale = cardId
+      ? await store.checkoutWithCard(cardId)
+      : await store.checkout(method, clientId);
     setConfirmOpen(false);
     if (!sale) {
       say({
         role: "ai",
         kind: "error",
-        text: cardId ? "Carte invalide." : "Panier vide.",
+        text: cardId ? "Carte invalide." : "Encaissement non enregistré.",
       });
-      notify(cardId ? "Carte non valide ou solde insuffisant" : "Panier vide");
+      notify(cardId ? "Carte non valide ou solde insuffisant" : "Encaissement non enregistré. Réessaie.");
       return;
     }
     setLastSale({ id: sale.id, label: `${fmtDh(sale.totalDh)} · ticket #${sale.ticketNo}` });
@@ -1926,7 +1934,7 @@ function MerchantKridi({
         onClose={() => setTarget(null)}
         onConfirm={(c, amount) => {
           store.payDebt(c.id, amount);
-          notify(`Acompte de ${fmtDh(amount)} reçu de ${c.name}`);
+          notify(`Acompte local de ${fmtDh(amount)} reçu de ${c.name}`);
           setTarget(null);
         }}
       />
@@ -2185,6 +2193,7 @@ function ProductEditorSheet({
   const [category, setCategory] = useState<Category>("Épicerie");
   const [emoji, setEmoji] = useState("📦");
   const [aliases, setAliases] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!product) return;
@@ -2212,6 +2221,19 @@ function ProductEditorSheet({
         .filter(Boolean),
     });
     notify("Produit mis à jour");
+    onClose();
+  };
+
+  const remove = async () => {
+    if (!window.confirm(`Supprimer ${product.name} ?`)) return;
+    setDeleting(true);
+    const ok = await store.removeProduct(product.id);
+    setDeleting(false);
+    if (!ok) {
+      notify("Suppression impossible. Produit conservé.");
+      return;
+    }
+    notify("Produit supprimé");
     onClose();
   };
 
@@ -2338,6 +2360,15 @@ function ProductEditorSheet({
           <Plus size={14} /> Ajouter au ticket
         </Btn>
       </div>
+
+      <Btn
+        variant="danger"
+        className="mt-2 w-full"
+        disabled={deleting}
+        onClick={() => void remove()}
+      >
+        <Trash2 size={14} /> {deleting ? "Suppression…" : "Supprimer le produit"}
+      </Btn>
     </Sheet>
   );
 }
@@ -2488,7 +2519,7 @@ function MerchantCards({
         onCreate={(card) => {
           setCreating(false);
           setDetailId(card.id);
-          notify(`Carte ${card.code} créée`);
+          notify(`Carte locale ${card.code} créée sur cet appareil`);
         }}
         store={store}
       />
@@ -2553,6 +2584,9 @@ function NewCardSheet({
       </div>
       <p className="mt-2 text-[10.5px] text-[#81748A]">
         Le PIN est demandé pour les paiements ≥ {PIN_THRESHOLD} DH.
+      </p>
+      <p className="mt-1 text-[10px] text-[#81748A]">
+        Carte locale à cet appareil. Les cartes créées depuis un compte client, elles, sont synchronisées.
       </p>
       <Btn
         className="mt-3 w-full"
@@ -2623,7 +2657,7 @@ function CardDetailSheet({
   const recharge = () => {
     if (typeof amount !== "number" || amount <= 0) return;
     store.topUpCard(card.id, amount);
-    notify(`+${fmtDh(amount)} — solde ${fmtDh(card.balanceDh + amount)}`);
+    notify(`Recharge locale : +${fmtDh(amount)} — solde ${fmtDh(card.balanceDh + amount)}`);
     setAmount("");
   };
 

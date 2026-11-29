@@ -9,6 +9,7 @@ type Props = {
   user: ProfileType;
   onClose: () => void;
   onUpdated: (p: ProfileType) => void;
+  onShopUpdated?: () => void;
   onLogout: () => void;
   notify: (m: string) => void;
 };
@@ -46,7 +47,7 @@ function Field({
   );
 }
 
-export function ProfileSettings({ user, onClose, onUpdated, onLogout, notify }: Props) {
+export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLogout, notify }: Props) {
   const [name, setName] = useState(user.name ?? "");
   const [phone, setPhone] = useState(user.phone ?? "");
   const [city, setCity] = useState(user.city ?? "");
@@ -109,6 +110,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onLogout, notify }: 
         notify(sRes.error ?? "Boutique non enregistrée");
         return;
       }
+      onShopUpdated?.();
     }
     setBusy(false);
     onUpdated(res.profile as ProfileType);

@@ -27,7 +27,11 @@ import {
 } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { listShops, type PayzikCard } from "../../services/backend/payzikCards";
+import {
+  listShops,
+  payWithGeneralCard,
+  type PayzikCard,
+} from "../../services/backend/payzikCards";
 import { listClientOrders, requestCardPayment, type PrepOrder } from "../../services/backend/payzikOrders";
 import { useClientSpending, type SpendingSummary } from "../../services/backend/payzikSpending";
 import { listActiveOffers, type ShopOffer } from "../../services/backend/payzikOffers";
@@ -157,11 +161,25 @@ export function ClientSpace({
     if (amount <= 0) return "Montant invalide.";
     if (amount > card.balance_dh)
       return `Solde insuffisant (${fmtDh(card.balance_dh)}). Recharge ta carte.`;
-    const res = await requestCardPayment(target.id, amount, card.id);
-    if (!res.ok) return `Envoi impossible : ${res.error}`;
-    notify(`${fmtDh(amount)} envoyés à ${target.name}.`);
+
+    const payment = await payWithGeneralCard(
+      card.id,
+      target.id,
+      amount,
+      `Paiement à ${target.name}`,
+      `client-pay-${card.id}-${Date.now()}`,
+    );
+    if (!payment.ok) return `Paiement impossible : ${payment.error}`;
+
+    // La commande de préparation est envoyée après le débit réel.
+    const order = await requestCardPayment(target.id, amount, card.id);
     await refreshCard();
     await refreshSpending();
+    if (!order.ok) {
+      notify(`${fmtDh(amount)} débités, mais la boutique n'a pas reçu la commande.`);
+      return null;
+    }
+    notify(`${fmtDh(amount)} payés à ${target.name}.`);
     return null;
   };
 

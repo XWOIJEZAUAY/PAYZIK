@@ -15,7 +15,11 @@ export function runAgentText(text: string, getStore: () => Store): ToolOutcome |
   const q = raw.toLowerCase();
   if (!q) return null;
   const store = getStore();
-  const h = createLiveToolHandlers(getStore);
+  // L'agent texte n'appelle que des outils synchrones (lectures et panier).
+  const h = createLiveToolHandlers(getStore) as Record<
+    string,
+    (args: Record<string, unknown>) => ToolOutcome
+  >;
 
   const code = raw.match(/PZK-[A-Z0-9-]{4,}/i)?.[0] ?? "";
   const product = store.products.find(

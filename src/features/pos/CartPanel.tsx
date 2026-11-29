@@ -59,7 +59,7 @@ export function CartPanel({ store }: { store: Store }) {
     }
   };
 
-  const confirmWallet = () => {
+  const confirmWallet = async () => {
     if (!card) return;
     if (!pinOk) {
       setCardError("PIN incorrect.");
@@ -69,8 +69,11 @@ export function CartPanel({ store }: { store: Store }) {
       setCardError("Solde insuffisant sur la carte.");
       return;
     }
-    store.payWithCard(card.id, total, `Ticket #${store.ticketNo}`);
-    store.checkout("wallet", clientId || undefined);
+    const sale = await store.checkoutWithCard(card.id);
+    if (!sale) {
+      setCardError("Encaissement non enregistré. Réessaie.");
+      return;
+    }
     setWalletOpen(false);
     finish(`✓ Carte ${card.name} — reste ${fmtDh(card.balanceDh - total)}`);
   };
@@ -231,8 +234,12 @@ export function CartPanel({ store }: { store: Store }) {
         <Button
           variant="secondary"
           disabled={lines.length === 0}
-          onClick={() => {
-            store.checkout("card", clientId || undefined);
+          onClick={async () => {
+            const sale = await store.checkout("card", clientId || undefined);
+            if (!sale) {
+              setFlash("Encaissement non enregistré. Réessaie.");
+              return;
+            }
             finish("✓ Paiement carte accepté");
           }}
         >
@@ -280,8 +287,12 @@ export function CartPanel({ store }: { store: Store }) {
         <Button
           variant="dark"
           className="w-full !py-3"
-          onClick={() => {
-            store.checkout("cash", clientId || undefined);
+          onClick={async () => {
+            const sale = await store.checkout("cash", clientId || undefined);
+            if (!sale) {
+              setFlash("Encaissement non enregistré. Réessaie.");
+              return;
+            }
             finish("✓ Vente encaissée en espèces");
           }}
         >
@@ -296,9 +307,13 @@ export function CartPanel({ store }: { store: Store }) {
           clientId={clientId}
           onPick={setClientId}
           total={total}
-          onConfirm={() => {
+          onConfirm={async () => {
             if (!clientId) return;
-            store.checkout("kridi", clientId);
+            const sale = await store.checkout("kridi", clientId);
+            if (!sale) {
+              setFlash("Encaissement non enregistré. Réessaie.");
+              return;
+            }
             finish(`✓ Noté sur le carnet de ${client?.name}`);
           }}
         />

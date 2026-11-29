@@ -1,5 +1,5 @@
 import { LogIn, UserPlus, Store, Wallet } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   signIn, signUp, signInWithGoogle, resetPassword, resetPasswordWithOtp,
   savePendingOnboarding,
@@ -31,6 +31,12 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
   const [profileCity, setProfileCity] = useState("");
   const [profileAddress, setProfileAddress] = useState("");
   const [responsible, setResponsible] = useState("");
+
+  useEffect(() => {
+    setConfirmSent(false);
+    setResetSent(false);
+    setError("");
+  }, [mode, role]);
 
   const savePendingShop = () => {
     savePendingOnboarding({
@@ -71,9 +77,20 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
       setError("Email et mot de passe requis");
       return;
     }
-    if (mode === "signup" && !name.trim()) {
-      setError("Nom requis");
-      return;
+    if (mode === "signup") {
+      const missing: string[] = [];
+      if (!name.trim()) missing.push("Nom");
+      if (!profilePhone.trim()) missing.push("Téléphone");
+      if (!profileCity.trim()) missing.push("Ville");
+      if (!profileAddress.trim()) missing.push("Adresse");
+      if (role === "merchant") {
+        if (!responsible.trim()) missing.push("Responsable commercial");
+        if (!shopName.trim()) missing.push("Nom du hanout");
+      }
+      if (missing.length) {
+        setError(`${missing.join(", ")} requis`);
+        return;
+      }
     }
     setBusy(true);
     const res =
@@ -114,8 +131,9 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               ✉️ Confirme l'email envoyé à <strong>{email}</strong>.
             </p>
             <p className="text-center text-xs">
-              Clique sur le lien du mail : la connexion et la création de la boutique se font
-              automatiquement. Aucun code ni nouveau mot de passe à saisir.
+              {role === "merchant"
+                ? "Clique sur le lien du mail : la connexion et la création de la boutique se font automatiquement. Aucun code ni nouveau mot de passe à saisir."
+                : "Clique sur le lien du mail : la connexion à ton compte utilisateur se fait automatiquement. Aucun code à saisir."}
             </p>
           </div>
         )}
