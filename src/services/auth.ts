@@ -1,7 +1,7 @@
 /** Authentification Supabase (email + mot de passe / Google).
  *  PostgreSQL est la source de vérité pour le profil, le rôle et l'onboarding.
  *  Le localStorage n'est qu'un cache d'affichage, jamais une autorité. */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 
 const env = import.meta.env as Record<string, string | undefined>;
 const URL = (env.VITE_SUPABASE_URL || "").trim();
@@ -272,20 +272,7 @@ export async function signUp(
   premium = false,
 ): Promise<{ ok: boolean; error?: string; user?: Profile; needsConfirm?: boolean }> {
   const sb = getClient();
-  if (!sb) {
-    const u: Profile = {
-      id: "local-" + Date.now(),
-      email,
-      name,
-      role,
-      premium,
-      needsRole: false,
-      onboardingCompleted: true,
-      ...details,
-    };
-    persistProfile(u);
-    return { ok: true, user: u };
-  }
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
   const { data, error } = await sb.auth.signUp({
     email,
     password,
@@ -306,14 +293,7 @@ export async function signUp(
 
 export async function signIn(email: string, password: string): Promise<{ ok: boolean; error?: string; user?: Profile; needsConfirm?: boolean }> {
   const sb = getClient();
-  if (!sb) {
-    const raw = localStorage.getItem(LS_USER);
-    if (raw) {
-      const u = JSON.parse(raw) as Profile;
-      if (u.email === email) return { ok: true, user: u };
-    }
-    return { ok: false, error: "compte introuvable (mode démo)" };
-  }
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return { ok: false, error: error.message };
   try {
@@ -345,9 +325,31 @@ function nameFromUser(u: { email?: string | null; user_metadata?: Record<string,
   return "Utilisateur";
 }
 
+/**
+ * Un compte Google peut exister dans auth.users avant que le trigger de profil
+ * ne soit appliqué. On ouvre alors l'écran de choix du rôle au lieu de
+ * déconnecter l'utilisateur (« compte introuvable »).
+ */
+function profileFromAuthUser(u: {
+  id: string;
+  email?: string | null;
+  user_metadata?: Record<string, unknown>;
+}): Profile {
+  return {
+    id: u.id,
+    email: u.email ?? "",
+    name: nameFromUser(u),
+    role: "customer",
+    premium: false,
+    needsRole: true,
+    onboardingCompleted: false,
+    shops: [],
+  };
+}
+
 export async function restoreSession(): Promise<Profile | null> {
   const sb = getClient();
-  if (!sb) return getCurrentUser();
+  if (!sb) return null;
   const { data, error } = await sb.auth.getSession();
   if (error) return getCurrentUser();
   if (!data.session?.user) {
@@ -355,9 +357,9 @@ export async function restoreSession(): Promise<Profile | null> {
     return null;
   }
   try {
-    const profile = await resumePendingOnboarding(await fetchProfile());
-    if (profile) persistProfile(profile);
-    else clearAuthCacheOnly();
+    const loaded = await resumePendingOnboarding(await fetchProfile());
+    const profile = loaded ?? profileFromAuthUser(data.session.user);
+    persistProfile(profile);
     return profile;
   } catch {
     // Panne réseau/passagère : on conserve le dernier cache plutôt que de
@@ -432,7 +434,7 @@ export async function resetPasswordWithOtp(
 export function startAuthLifecycle(callback: (user: Profile | null) => void): () => void {
   const sb = getClient();
   if (!sb) {
-    callback(getCurrentUser());
+    callback(null);
     return () => {};
   }
 
@@ -458,13 +460,14 @@ export function startAuthLifecycle(callback: (user: Profile | null) => void): ()
     currentCallback(cached);
   }
 
-  const resolve = (uid: string, force: boolean) => {
+  const resolve = (authUser: User, force: boolean) => {
+    const uid = authUser.id;
     chain = chain.then(async () => {
       if (!alive) return;
       if (!force && uid === lastUid && lastProfile) return;
       try {
-        const profile = await resumePendingOnboarding(await fetchProfile());
-        if (alive) emit(profile);
+        const loaded = await resumePendingOnboarding(await fetchProfile());
+        if (alive) emit(loaded ?? profileFromAuthUser(authUser));
       } catch {
         const cached = getCurrentUser();
         if (alive && cached?.id === uid) emit(cached);
@@ -480,7 +483,7 @@ export function startAuthLifecycle(callback: (user: Profile | null) => void): ()
       return;
     }
     if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
-      resolve(session.user.id, event !== "TOKEN_REFRESHED");
+      resolve(session.user, event !== "TOKEN_REFRESHED");
     }
   });
 
