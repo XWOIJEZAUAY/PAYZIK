@@ -266,13 +266,14 @@ export function useStore(userId = "anon") {
   );
 
   const addClient = useCallback(
-    (name: string): Client => {
+    (name: string, details?: Partial<Pick<Client, "phone" | "note">>): Client => {
       const client: Client = {
         id: `c-${Date.now()}`,
         name,
         debtDh: 0,
         since: new Date().toISOString(),
         history: [],
+        ...details,
       };
       setClients((cs) => [...cs, client]);
       return client;

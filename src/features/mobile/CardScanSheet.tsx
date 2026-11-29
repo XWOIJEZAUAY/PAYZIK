@@ -1,6 +1,7 @@
 import { AlertCircle, Loader2, ScanLine, Wallet } from "lucide-react";
 import jsQR from "jsqr";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { openRearCamera } from "../../lib/camera";
 import { parseCardQr, PIN_THRESHOLD } from "../../lib/wallet";
 import { findCardByCode } from "../../services/backend/payzikCards";
 import type { WalletCard } from "../../types";
@@ -145,10 +146,7 @@ export function CardScanSheet({
 
     (async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, facingMode: "environment" },
-          audio: false,
-        });
+        const stream = await openRearCamera(1280);
         if (!alive) {
           stream.getTracks().forEach((t) => t.stop());
           return;

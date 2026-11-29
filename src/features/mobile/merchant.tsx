@@ -40,7 +40,7 @@ import {
   Zap,
 } from "lucide-react";
 import QRCode from "qrcode";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { daysSince, fmtDh } from "../../lib/format";
 import { aiLangLabel, getAiLang, setAiLang, type AiLang } from "../../lib/aiLang";
 import { PIN_THRESHOLD } from "../../lib/wallet";
@@ -548,6 +548,7 @@ function MerchantClients({
   const [query, setQuery] = useState("");
   const [addOpen, setAddOpen] = useState(false);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
 
   const debtors = store.clients.filter((c) => c.debtDh > 0);
   const totalDebt = debtors.reduce((s, c) => s + c.debtDh, 0);
@@ -667,14 +668,28 @@ function MerchantClients({
             className="mt-1 h-11 w-full rounded-xl border border-[#E9DDF2] bg-white px-3 text-[12px] outline-none focus:border-[#E91E83]"
           />
         </label>
+        <label className="mt-2 block">
+          <span className="text-[10.5px] font-semibold text-[#81748A]">
+            Téléphone <span className="font-normal">(utile pour le crédit)</span>
+          </span>
+          <input
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="06…"
+            className="mt-1 h-11 w-full rounded-xl border border-[#E9DDF2] bg-white px-3 text-[12px] outline-none focus:border-[#E91E83]"
+          />
+        </label>
         <Btn
           className="mt-3 w-full"
           disabled={!name.trim()}
           onClick={() => {
-            store.addClient(name.trim());
+            store.addClient(name.trim(), { phone: phone.trim() || undefined });
             setName("");
+            setPhone("");
             setAddOpen(false);
-            notify("Client ajouté sur cet appareil");
+            notify("Client ajouté avec son téléphone");
           }}
         >
           <Plus size={15} /> Ajouter le client
@@ -1468,6 +1483,11 @@ function Caisse({
           finalize("kridi", c.id);
           setKridiOpen(false);
         }}
+        onCreate={(name, phone) => {
+          const client = store.addClient(name, { phone });
+          finalize("kridi", client.id);
+          setKridiOpen(false);
+        }}
       />
 
       <TicketSheet
@@ -1664,11 +1684,17 @@ function TicketSheet({
 }) {
   const [creditOpen, setCreditOpen] = useState(false);
   const [newClient, setNewClient] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+  const [creditClient, setCreditClient] = useState<Client | null>(null);
+  const [creditPhone, setCreditPhone] = useState("");
 
   useEffect(() => {
     if (!open) {
       setCreditOpen(false);
       setNewClient("");
+      setNewPhone("");
+      setCreditClient(null);
+      setCreditPhone("");
     }
   }, [open]);
 
@@ -1773,30 +1799,80 @@ function TicketSheet({
               {store.clients.map((c) => (
                 <button
                   key={c.id}
-                  onClick={() => pay("kridi", c.id)}
-                  className="rounded-full border border-[#E9DDF2] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#21152C] active:bg-[#F7F1FB]"
+                  onClick={() => {
+                    setCreditClient(c);
+                    setCreditPhone(c.phone ?? "");
+                  }}
+                  className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold active:bg-[#F7F1FB] ${
+                    creditClient?.id === c.id
+                      ? "border-[#E91E83] bg-[#FCEAF4] text-[#E91E83]"
+                      : "border-[#E9DDF2] bg-white text-[#21152C]"
+                  }`}
                 >
                   {c.name}
                 </button>
               ))}
             </div>
+
+            {creditClient && (
+              <div className="rounded-xl bg-[#FDF9FE] p-3">
+                <p className="text-[12px] font-bold text-[#21152C]">{creditClient.name}</p>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  value={creditPhone}
+                  onChange={(e) => setCreditPhone(e.target.value)}
+                  placeholder="Numéro de téléphone du client"
+                  className="mt-2 h-9 w-full rounded-lg border border-[#E9DDF2] bg-white px-3 text-[11px] outline-none focus:border-[#E91E83]"
+                />
+                <Btn
+                  className="mt-2 w-full"
+                  onClick={() => {
+                    store.updateClient(creditClient.id, {
+                      phone: creditPhone.trim() || undefined,
+                    });
+                    pay("kridi", creditClient.id);
+                  }}
+                >
+                  Valider le crédit · {fmtDh(store.cartTotal)}
+                </Btn>
+              </div>
+            )}
+
+            <p className="text-[10.5px] font-semibold text-[#81748A]">
+              Nouveau client à crédit
+            </p>
             <form
-              className="flex gap-2"
+              className="space-y-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 const name = newClient.trim();
-                if (!name) return;
-                pay("kridi", store.addClient(name).id);
+                const tel = newPhone.trim();
+                if (!name || !tel) return;
+                const client = store.addClient(name, { phone: tel });
+                pay("kridi", client.id);
               }}
             >
               <input
                 value={newClient}
                 onChange={(e) => setNewClient(e.target.value)}
-                placeholder="Nouveau client…"
-                className="h-9 min-w-0 flex-1 rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[11px] outline-none focus:border-[#E91E83]"
+                placeholder="Nom du client"
+                className="h-9 w-full rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[11px] outline-none focus:border-[#E91E83]"
               />
-              <Btn type="submit" variant="dark" disabled={!newClient.trim()}>
-                Créer
+              <input
+                type="tel"
+                inputMode="tel"
+                value={newPhone}
+                onChange={(e) => setNewPhone(e.target.value)}
+                placeholder="Numéro de téléphone (obligatoire pour le crédit)"
+                className="h-9 w-full rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[11px] outline-none focus:border-[#E91E83]"
+              />
+              <Btn
+                type="submit"
+                variant="dark"
+                disabled={!newClient.trim() || !newPhone.trim()}
+              >
+                Créer le client et créditer
               </Btn>
             </form>
             <button
@@ -2292,6 +2368,12 @@ function ProductEditorSheet({
     onClose();
   };
 
+  const importPhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) onImport(product, file);
+    e.target.value = "";
+  };
+
   return (
     <Sheet open onClose={onClose} title="Fiche produit">
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F7F1FB]">
@@ -2309,22 +2391,33 @@ function ProductEditorSheet({
 
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#E9DDF2] py-2 text-[11px] font-semibold text-[#21152C] active:bg-[#F7F1FB]">
-          <Camera size={14} /> Importer une photo
+          <Images size={14} /> Galerie
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={busy}
+            onChange={importPhoto}
+          />
+        </label>
+        <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#E9DDF2] py-2 text-[11px] font-semibold text-[#21152C] active:bg-[#F7F1FB]">
+          <Camera size={14} /> Caméra
           <input
             type="file"
             accept="image/*"
             capture="environment"
             className="hidden"
             disabled={busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onImport(product, file);
-              e.target.value = "";
-            }}
+            onChange={importPhoto}
           />
         </label>
-        <Btn variant="soft" disabled={busy} onClick={() => onFind(product)}>
-          <ImagePlus size={14} /> Chercher une image
+        <Btn
+          variant="soft"
+          className="col-span-2"
+          disabled={busy}
+          onClick={() => onFind(product)}
+        >
+          <ImagePlus size={14} /> Chercher une image sur Internet
         </Btn>
       </div>
 
@@ -3038,16 +3131,29 @@ function KridiPickModal({
   clients,
   onClose,
   onPick,
+  onCreate,
 }: {
   open: boolean;
   clients: Client[];
   onClose: () => void;
   onPick: (c: Client) => void;
+  onCreate: (name: string, phone: string) => void;
 }) {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+
+  useEffect(() => {
+    if (!open) {
+      setName("");
+      setPhone("");
+    }
+  }, [open]);
+
   return (
     <Sheet open={open} onClose={onClose} title="Inscrire au Kridi">
       <p className="text-[11.5px] text-[#81748A]">
-        Choisis le client. Le montant sera ajouté à son carnet.
+        Choisis le client ou crée un client avec son téléphone. Le montant sera
+        ajouté à son carnet.
       </p>
       <div className="mt-3 space-y-1.5">
         {clients.map((c) => (
@@ -3062,12 +3168,36 @@ function KridiPickModal({
                 {c.name}
               </p>
               <p className="text-[10.5px] text-[#81748A]">
-                Dette actuelle : {fmtDh(c.debtDh)}
+                {c.phone ? `${c.phone} · ` : ""}Dette : {fmtDh(c.debtDh)}
               </p>
             </div>
             <ChevronRight size={15} className="text-[#A08BAE]" />
           </button>
         ))}
+      </div>
+      <div className="mt-3 space-y-2 border-t border-[#E9DDF2] pt-3">
+        <p className="text-[10.5px] font-semibold text-[#81748A]">Nouveau client</p>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Nom du client"
+          className="h-9 w-full rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[11px] outline-none focus:border-[#E91E83]"
+        />
+        <input
+          type="tel"
+          inputMode="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="Numéro de téléphone"
+          className="h-9 w-full rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[11px] outline-none focus:border-[#E91E83]"
+        />
+        <Btn
+          className="w-full"
+          disabled={!name.trim() || !phone.trim()}
+          onClick={() => onCreate(name.trim(), phone.trim())}
+        >
+          <Plus size={14} /> Créer et créditer
+        </Btn>
       </div>
     </Sheet>
   );
@@ -3184,6 +3314,12 @@ function AddProductModal({
     }
   };
 
+  const handlePhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) void pickImage(file);
+    e.target.value = "";
+  };
+
   const submit = () => {
     if (!name.trim() || !price) return;
     onAdd({
@@ -3210,22 +3346,31 @@ function AddProductModal({
         <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F7F1FB] text-3xl">
           {image ? <img src={image} alt="Aperçu" className="h-full w-full object-cover" /> : emoji}
         </div>
-        <label className="flex-1 cursor-pointer rounded-xl border border-[#E9DDF2] py-2.5 text-center text-[11px] font-semibold text-[#21152C] active:bg-[#F7F1FB]">
-          <Camera size={14} className="mr-1 inline" />
-          {image ? "Changer la photo" : "Ajouter une photo"}
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            disabled={busy}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void pickImage(file);
-              e.target.value = "";
-            }}
-          />
-        </label>
+        <div className="flex flex-1 gap-2">
+          <label className="flex-1 cursor-pointer rounded-xl border border-[#E9DDF2] py-2.5 text-center text-[11px] font-semibold text-[#21152C] active:bg-[#F7F1FB]">
+            <Images size={14} className="mr-1 inline" />
+            Galerie
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              disabled={busy}
+              onChange={handlePhoto}
+            />
+          </label>
+          <label className="flex-1 cursor-pointer rounded-xl border border-[#E9DDF2] py-2.5 text-center text-[11px] font-semibold text-[#21152C] active:bg-[#F7F1FB]">
+            <Camera size={14} className="mr-1 inline" />
+            Caméra
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              disabled={busy}
+              onChange={handlePhoto}
+            />
+          </label>
+        </div>
       </div>
 
       <input

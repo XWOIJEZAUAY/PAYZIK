@@ -3,6 +3,7 @@
  *  scanner QR de carte client (CardScanSheet). */
 import { Camera, ScanBarcode, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { openRearCamera } from "../../lib/camera";
 import type { Store } from "../../state/store";
 import { ScannerModal } from "../voice/ScannerModal";
 import { Btn } from "./ui";
@@ -60,10 +61,7 @@ export function ProductScanSheet({
     let alive = true;
     (async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } },
-          audio: false,
-        });
+        const stream = await openRearCamera(1280);
         if (!alive) {
           stream.getTracks().forEach((t) => t.stop());
           return;

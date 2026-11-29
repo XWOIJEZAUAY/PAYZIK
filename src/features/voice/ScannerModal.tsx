@@ -1,5 +1,6 @@
 import { Camera, Loader2, ScanBarcode } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { openRearCamera } from "../../lib/camera";
 import { aiAvailable, aiFailureMessage, classifyItems, parsePhoto, speak } from "../../services/ai";
 import type { Store } from "../../state/store";
 import type { Product } from "../../types";
@@ -44,10 +45,7 @@ export function ScannerModal({
     setShot(null);
     (async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 } },
-          audio: false,
-        });
+        const stream = await openRearCamera(1280);
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;

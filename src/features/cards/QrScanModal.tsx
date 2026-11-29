@@ -2,6 +2,7 @@ import { Loader2, ScanLine } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import { Button, Modal } from "../../components/ui";
+import { openRearCamera } from "../../lib/camera";
 
 type DetectedBarcode = { rawValue: string };
 type BarcodeDetectorLike = {
@@ -48,10 +49,7 @@ export function QrScanModal({
     let alive = true;
     (async () => {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 } },
-          audio: false,
-        });
+        const stream = await openRearCamera(1280);
         if (!alive) {
           stream.getTracks().forEach((t) => t.stop());
           return;
