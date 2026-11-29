@@ -3,7 +3,8 @@ import { defineConfig } from "vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  envPrefix: ["VITE_", "SUPABASE_"],
+  // Seules les variables VITE_* sont publiques. Ne jamais exposer les clés SUPABASE_* au navigateur.
+  envPrefix: ["VITE_"],
   plugins: [react()],
   server: {
     proxy: {
