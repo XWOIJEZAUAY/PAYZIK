@@ -101,10 +101,10 @@ html::before {
   inset: 0;
   z-index: 9999;
   background-color: #000000;
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEzLjUgMiBMNSAxMy41IGg1LjUgTDkuNSAyMiBMMTkgMTAuNSBoLTUuNSB6IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+");
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjODEzNkE4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTEyMDZGIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjdikiLz48cGF0aCBkPSJNMzYgMTAgTDE4IDM1IGgxMSBsLTMgMTkgMTgtMjcgSDMzIHoiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=");
   background-position: center;
   background-repeat: no-repeat;
-  background-size: 96px 96px;
+  background-size: 160px 160px;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
