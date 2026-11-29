@@ -1,6 +1,6 @@
 /* Service worker PAYZIK — app shell + cache des assets.
  * Version à incrémenter quand on veut forcer le renouvellement du cache. */
-const CACHE = "payzik-shell-v6";
+const CACHE = "payzik-shell-v7";
 const SHELL = [
   "./",
   "./index.html",
@@ -64,5 +64,42 @@ self.addEventListener("fetch", (event) => {
           return res;
         }),
     ),
+  );
+});
+
+/* Notifications Web Push : affichage même quand l'app est fermée. */
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { body: event.data ? event.data.text() : "Nouvelle notification PAYZIK" };
+  }
+
+  const title = payload.title || "PAYZIK";
+  const options = {
+    body: payload.body || "Nouvelle notification",
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: payload.tag || "payzik-notification",
+    data: { url: payload.url || "./" },
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./", self.location.origin).href;
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const existing = list.find((client) => client.url.startsWith(self.location.origin));
+      if (existing) {
+        existing.navigate(target);
+        return existing.focus();
+      }
+      return clients.openWindow(target);
+    }),
   );
 });

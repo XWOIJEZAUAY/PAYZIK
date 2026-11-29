@@ -4,6 +4,7 @@ import { Bell, Check, CheckCheck, Trash2 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Ringtone } from "../../services/ai/ringtone";
 import type { Profile } from "../../services/auth";
+import { enablePush } from "../../services/push";
 import { useNotifications, type AppNotification } from "../../state/notifications";
 import type { Store as StoreType } from "../../state/store";
 import type { ClientTab } from "./client";
@@ -53,6 +54,8 @@ export function PayzikMobile({
   };
 
   const openNotifications = () => {
+    // Geste utilisateur : on peut demander l'autorisation Web Push ici.
+    void enablePush(user.id);
     notes.markAllRead();
     setNotificationsOpen(true);
   };
@@ -188,6 +191,10 @@ function NotificationsSheet({
               <Trash2 size={14} /> Effacer
             </Btn>
           </div>
+          <p className="mt-3 text-center text-[9.5px] leading-relaxed text-[#81748A]">
+            Enregistrées sur ton compte PAYZIK : elles apparaissent sur tous tes appareils, même
+            lorsque l'application est fermée si tu autorises les alertes.
+          </p>
         </>
       )}
     </Sheet>
