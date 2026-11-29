@@ -32,7 +32,7 @@ import { createLiveToolHandlers } from "../../services/ai/liveTools";
 
 import type { Store } from "../../state/store";
 import type { Product } from "../../types";
-import { getAiLang, setAiLang, type AiLang } from "../../lib/aiLang";
+import { getAiLangMode, setAiLangMode, type AiLangMode } from "../../lib/aiLang";
 import { Button, cn } from "../../components/ui";
 import { BoltIcon } from "../../components/brand/Logo";
 import { CartPanel } from "./CartPanel";
@@ -64,7 +64,7 @@ export function AgentChat({
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [phase, setPhase] = useState<"idle" | "recording" | "thinking">("idle");
   const [liveState, setLiveState] = useState<"off" | "connecting" | "listening" | "speaking" | "error">("off");
-  const [aiLang, setAiLangState] = useState<AiLang>(getAiLang());
+  const [langMode, setLangMode] = useState<AiLangMode>(getAiLangMode());
   const [transcript, setTranscript] = useState("");
   const [draft, setDraft] = useState("");
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -455,14 +455,19 @@ export function AgentChat({
 
           <button
             onClick={() => {
-              const next: AiLang = aiLang === "darija" ? "tachelhit" : "darija";
-              setAiLang(next);
-              setAiLangState(next);
+              const order: AiLangMode[] = ["auto", "darija", "tachelhit"];
+              const next = order[(order.indexOf(langMode) + 1) % order.length];
+              setAiLangMode(next);
+              setLangMode(next);
             }}
             className="flex h-11 shrink-0 items-center justify-center rounded-2xl border border-navy/15 bg-white px-3 text-xs font-bold text-navy transition-colors hover:bg-orange/10 hover:text-orange-deep"
-            title="Changer la langue de l'IA avant l'appel"
+            title="Langue de l'IA : auto / darija / tachelhit"
           >
-            {aiLang === "darija" ? "Darija" : "Tachelhit"}
+            {langMode === "auto"
+              ? "Auto"
+              : langMode === "darija"
+                ? "Darija"
+                : "Tamazight"}
           </button>
           <button
             onClick={onOpenScanner}

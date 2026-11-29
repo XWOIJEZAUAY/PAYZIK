@@ -2,14 +2,15 @@ import { RotateCcw, Camera, Globe } from "lucide-react";
 import { useState } from "react";
 import type { Store } from "../../state/store";
 import { Button, Card } from "../../components/ui";
-import { getAiLang, setAiLang, aiLangLabel, type AiLang } from "../../lib/aiLang";
+import { getAiLangMode, setAiLangMode, aiLangLabel, type AiLangMode } from "../../lib/aiLang";
 
 export function SettingsView({ store }: { store: Store }) {
-  const [lang, setLang] = useState<AiLang>(getAiLang());
-  const changeLang = (l: AiLang) => {
-    setAiLang(l);
+  const [lang, setLang] = useState<AiLangMode>(getAiLangMode());
+  const changeLang = (l: AiLangMode) => {
+    setAiLangMode(l);
     setLang(l);
   };
+  const label = (l: AiLangMode) => (l === "auto" ? "Auto (détection)" : aiLangLabel(l));
 
   return (
     <div className="mx-auto w-full max-w-xl space-y-4 p-6">
@@ -42,10 +43,10 @@ export function SettingsView({ store }: { store: Store }) {
           <p className="text-sm font-bold text-ink">Langue de l'agent IA</p>
         </div>
         <p className="text-xs text-slate-400">
-          L'IA répondra dans la langue choisie (voix + texte).
+          En mode Auto, l'IA détecte la langue de ta dictée et répond dans la même langue.
         </p>
         <div className="flex gap-2">
-          {(["darija", "tachelhit"] as AiLang[]).map((l) => (
+          {(["auto", "darija", "tachelhit"] as AiLangMode[]).map((l) => (
             <button
               key={l}
               onClick={() => changeLang(l)}
@@ -56,12 +57,12 @@ export function SettingsView({ store }: { store: Store }) {
                   : "bg-white text-slate-500 hover:bg-slate-50 hover:text-slate-800")
               }
             >
-              {aiLangLabel(l)}
+              {label(l)}
             </button>
           ))}
         </div>
         <p className="text-[11px] text-slate-400">
-          Actuel : <strong>{aiLangLabel(lang)}</strong>
+          Actuel : <strong>{label(lang)}</strong>
         </p>
       </Card>
 

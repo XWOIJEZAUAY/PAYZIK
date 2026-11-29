@@ -2,7 +2,7 @@
  *  Clé dans .env : VITE_GEMINI_API_KEY (gratuite sur https://aistudio.google.com). */
 import { env } from "../../config/env";
 import type { Product } from "../../types";
-import { getAiLang } from "../../lib/aiLang";
+import { getAiLang, resolveAiLang } from "../../lib/aiLang";
 import { tachelhiytExamples } from "../../lib/tachelhiytDataset";
 
 const KEY = env.geminiKey;
@@ -191,7 +191,8 @@ export async function parseVoiceText(
   transcript: string,
   products: Product[],
 ): Promise<VoiceResult | null> {
-  const lang = getAiLang();
+  // En mode auto, la langue de réponse suit celle du texte dicaté/écrit.
+  const lang = resolveAiLang(transcript);
   const tachelhit = lang === "tachelhit";
   const replyExample = lang === "fr"
     ? "Bien reçu : deux Sidi Ali et un thé. Total : 12 DH."
@@ -409,8 +410,10 @@ export function speak(text: string) {
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   // Tachelhit n'a pas de voix TTS : on utilise le français.
-  const lang = getAiLang();
-  u.lang = lang === "fr" || lang === "tachelhit" ? "fr-FR" : /[\u0600-\u06FF]/.test(text) ? "ar-MA" : "fr-FR";
+  const lang = resolveAiLang(text);
+  // Aucune voix Tachelhit n'existe dans les navigateurs : on prend la voix arabe
+  // dès que le texte est en écriture arabe (darija ou tachelhit du corpus).
+  u.lang = /[\u0600-\u06FF]/.test(text) ? "ar-MA" : lang === "fr" ? "fr-FR" : "fr-FR";
   u.rate = 1.05;
   window.speechSynthesis.speak(u);
 }

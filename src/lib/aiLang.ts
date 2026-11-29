@@ -1,22 +1,102 @@
 import { tachelhiytExamples } from "./tachelhiytDataset";
 
-/** Langue de l'agent IA : français, darija (par défaut) ou tachelhit (amazigh du Souss). */
+/** Langue de sortie de l'agent IA : français, darija ou tachelhit (amazigh du Souss). */
 export type AiLang = "fr" | "darija" | "tachelhit";
+/** `auto` = on déduit la langue de ce que le commerçant dit/écrit. */
+export type AiLangMode = "auto" | AiLang;
 
 const KEY = "payzik_ai_lang";
+const MODE_KEY = "payzik_ai_lang_mode";
+const MANUAL_KEY = "payzik_ai_lang_manual";
 
-export function getAiLang(): AiLang {
-  const v = (localStorage.getItem(KEY) ?? "").trim();
-  return v === "tachelhit" || v === "fr" ? v : "darija";
+export function getAiLangMode(): AiLangMode {
+  const v = (localStorage.getItem(MODE_KEY) ?? "").trim();
+  return v === "auto" || v === "fr" || v === "darija" || v === "tachelhit" ? v : "auto";
 }
 
+export function setAiLangMode(mode: AiLangMode) {
+  localStorage.setItem(MODE_KEY, mode);
+  if (mode !== "auto") localStorage.setItem(MANUAL_KEY, mode);
+}
+
+/** Langue effective utilisée quand aucun texte n'est disponible (live, TTS). */
+export function getAiLang(): AiLang {
+  const mode = getAiLangMode();
+  if (mode !== "auto") return mode;
+  const last = (localStorage.getItem(MANUAL_KEY) ?? "").trim();
+  return last === "tachelhit" || last === "fr" ? last : "darija";
+}
+
+/** Compatibilité : un choix explicite met aussi fin au mode auto. */
 export function setAiLang(lang: AiLang) {
   localStorage.setItem(KEY, lang);
+  setAiLangMode(lang);
+}
+
+export function isAiLangAuto(): boolean {
+  return getAiLangMode() === "auto";
 }
 
 export function aiLangLabel(lang: AiLang): string {
   if (lang === "fr") return "Français";
   return lang === "tachelhit" ? "Tamazight — Souss / Tachelhit" : "Darija marocaine";
+}
+
+/* Détection automatique à partir de ce que le commerçant dicte/écrit. */
+const TZ_LATIN = [
+  "azul", "azoul", "tanmirt", "ar tufat", "madark", "dark", "tla", "smoun", "lhsab",
+  "nawi", "matsghit", "matshghit", "igdwi rbi", "ghid", "ɛiwin", "kkuẓ", "tẓa",
+  "mraw", "ifadden", "aghrum", "tigr", "tamnt", "amlou", "khach", "lcarta", "asidi", "azekka",
+];
+const DZ_LATIN = [
+  "wakha", "3afak", "smeh", "bgh", "makaynch", "machi", "walou", "safi", "khlas",
+  "majmou3", "ch7al", "achno", "achno", "jouj", "tlata", "wa7ed", "zid", "khelles",
+  "kridi", "derhem", "atay", "halib", "sokkar", "zit", "khobz", "lmajmou3", "3ndk", "tma",
+];
+const FR_LATIN = [
+  "bonjour", "salut", "merci", "pain", "lait", "cafe", "total", "carte", "combien",
+  "je veux", "donne", "deux", "une ", "au revoir", "s'il vous plait",
+];
+const TZ_AR = [
+  "تنمرت", "اكيسربح", "مشكا", "داارك", "ماني غرا", "مارا اتش", "تيكلاي", "اكتيد",
+  "سنات", "سين وا", "اتش كرا", "تاكل", "تاكلي", "ناكلو", "نتغداو",
+];
+const DZ_AR = [
+  "من فضلك", "شحال", "أشنو", "بغيتي", "عافاك", "عندك", "كيفاش", "هات", "أتاي",
+  "خبز", "حليب", "ماء", "قهوة", "أرز", "لحم", "حوت", "شكرا", "والو", "ماشي",
+  "كارطة", "كريدي",
+];
+
+/** Langue devinée depuis une transcription (darija par défaut en cas d'égalité). */
+export function detectAiLang(text: string): AiLang {
+  const raw = (text ?? "").trim();
+  if (!raw) return "darija";
+  const t = raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const arabic = /[\u0600-\u06FF]/.test(raw);
+  const score: Record<AiLang, number> = { fr: 0, darija: 0, tachelhit: 0 };
+  const add = (markers: string[], lang: AiLang, weight: number) => {
+    markers.forEach((m) => { if (t.includes(m)) score[lang] += weight; });
+  };
+  add(FR_LATIN, "fr", 2);
+  add(DZ_LATIN, "darija", 2);
+  add(TZ_LATIN, "tachelhit", 2);
+  if (arabic) {
+    add(TZ_AR, "tachelhit", 3);
+    add(DZ_AR, "darija", 3);
+    if (score.tachelhit === 0) score.darija += 2;
+  }
+  if (score.fr === 0 && score.darija === 0 && score.tachelhit === 0) {
+    return arabic ? "darija" : "fr";
+  }
+  if (score.tachelhit > score.darija && score.tachelhit > score.fr) return "tachelhit";
+  if (score.fr > score.darija && score.fr > score.tachelhit) return "fr";
+  return "darija";
+}
+
+/** Langue à utiliser : détectée en mode auto, sinon le choix explicite. */
+export function resolveAiLang(text?: string): AiLang {
+  if (!isAiLangAuto() || !text?.trim()) return getAiLang();
+  return detectAiLang(text);
 }
 
 /** Instruction injectée dans les prompts système. */
