@@ -91,3 +91,35 @@
     padding-top: env(safe-area-inset-top, 0px);
   }
 }
+
+/* ============================================================
+   SPLASH — écran noir, logo blanc centré, fondu à la fermeture.
+   ============================================================ */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #000000;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEzLjUgMiBMNSAxMy41IGg1LjUgTDkuNSAyMiBMMTkgMTAuNSBoLTUuNSB6IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 96px 96px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  animation: payzik-splash 2400ms ease-out forwards;
+}
+
+@keyframes payzik-splash {
+  0%,
+  83.333% {
+    opacity: 1;
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

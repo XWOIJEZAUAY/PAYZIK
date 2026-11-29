@@ -1,5 +1,5 @@
 /** Identité visuelle PAYZIK — wordmark + éclair (icône seule).
- *  Encre nuit #21152C · Éclair orange #8136A8. Vectoriel, sans emoji. */
+ *  Encre nuit #21152C · Éclair blanc #FFFFFF. Vectoriel, sans emoji. */
 
 /** Éclair seul, NU (aucun cadre, aucun fond) — pour bandes sombres. */
 export function BoltIcon({ size = 22, className }: { size?: number; className?: string }) {
