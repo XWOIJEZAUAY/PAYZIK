@@ -467,11 +467,16 @@ export function useStore(userId = "anon") {
         const byId = new Map(prev.map((c) => [c.id, c]));
         for (const next of incoming) {
           const old = byId.get(next.id);
+          const keepScannedName =
+            !!old?.name &&
+            old.name !== "Client PAYZIK" &&
+            (!next.name || next.name === "Client PAYZIK");
           byId.set(
             next.id,
             old
               ? {
                   ...next,
+                  name: keepScannedName ? old.name : next.name,
                   debtDh: old.debtDh,
                   since: old.since,
                   history: old.history,

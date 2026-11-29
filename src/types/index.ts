@@ -52,6 +52,7 @@ export interface WalletCard {
   id: string;
   code: string; // identifiant public (encodé dans le QR)
   name: string;
+  ownerId?: string; // identité portée par le QR (confrontée en base au paiement)
   phone?: string;
   pin?: string; // 4 chiffres, requis au-dessus du seuil
   balanceDh: number;

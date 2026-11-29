@@ -11,12 +11,14 @@ export function ClientCardSheet({
   open,
   card,
   name,
+  ownerId,
   onClose,
   onRecharge,
 }: {
   open: boolean;
   card: PayzikCard | null;
   name: string;
+  ownerId?: string;
   onClose: () => void;
   onRecharge: () => void;
 }) {
@@ -25,7 +27,7 @@ export function ClientCardSheet({
   useEffect(() => {
     if (!open || !card) return;
     let alive = true;
-    QRCode.toDataURL(cardQrPayload(card), {
+    QRCode.toDataURL(cardQrPayload({ ...card, ownerId, ownerName: name }), {
       margin: 1,
       width: 200,
       color: { dark: "#21152C", light: "#FFFFFF" },
@@ -33,7 +35,7 @@ export function ClientCardSheet({
       .then((url) => { if (alive) setQr(url); })
       .catch(() => setQr(""));
     return () => { alive = false; };
-  }, [open, card?.id, card?.code]);
+  }, [open, card?.id, card?.code, name, ownerId]);
 
   if (!open || !card) return null;
 

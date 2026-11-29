@@ -10,21 +10,47 @@ export function parseCardCode(raw: string) {
   return c.trim().toUpperCase();
 }
 
-/** Contenu du QR client : l'id permet au marchand de débiter la vraie carte en base. */
-export function cardQrPayload(card: { id: string; code: string }) {
-  return `PAYZIK:CARD:${card.id}:${card.code}`;
+/**
+ * Contenu du QR client : l'id permet le débit réel en base ; l'identité
+ * optionnelle permet à la caisse d'afficher le vrai nom même sans la RPC
+ * d'enrichissement (toujours vérifiée en base au paiement).
+ */
+export function cardQrPayload(card: {
+  id: string;
+  code: string;
+  ownerId?: string;
+  ownerName?: string;
+}) {
+  const base = `PAYZIK:CARD:${card.id}:${card.code}`;
+  if (!card.ownerId) return base;
+  return `${base}:${card.ownerId}:${encodeURIComponent(card.ownerName ?? "")}`;
 }
 
-export type ParsedCardQr = { cardId?: string; code?: string };
+export type ParsedCardQr = {
+  cardId?: string;
+  code?: string;
+  ownerId?: string;
+  ownerName?: string;
+};
 
-/** Lit les anciens QR (code seul) et les nouveaux QR (id + code). */
+/** Lit les anciens QR (code seul) et les QR structurés (id, code, identité). */
 export function parseCardQr(raw: string): ParsedCardQr {
   const t = raw.trim();
-  const m = t.match(/^PAYZIK:CARD:([^:]+)(?::(.+))?$/i);
-  if (m) {
+  if (/^PAYZIK:CARD:/i.test(t)) {
+    const parts = t.split(":");
+    let ownerName: string | undefined;
+    if (parts[5]) {
+      try {
+        ownerName = decodeURIComponent(parts[5]) || undefined;
+      } catch {
+        ownerName = parts[5];
+      }
+    }
     return {
-      cardId: m[1]?.trim().toLowerCase() || undefined,
-      code: m[2]?.trim().toUpperCase() || undefined,
+      cardId: parts[2]?.trim().toLowerCase() || undefined,
+      code: parts[3]?.trim().toUpperCase() || undefined,
+      ownerId: parts[4]?.trim() || undefined,
+      ownerName,
     };
   }
   return { code: parseCardCode(t) };

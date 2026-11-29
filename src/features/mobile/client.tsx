@@ -221,6 +221,8 @@ export function ClientSpace({
         {tab === "home" && (
           <ClientHome
             card={card}
+            name={name}
+            userId={user.id}
             onScan={() => setScan(true)}
             onRecharge={() => setTab("card")}
             onCard={() => setTab("card")}
@@ -273,6 +275,7 @@ export function ClientSpace({
         open={qrOpen}
         card={card}
         name={name}
+        ownerId={user.id}
         onClose={() => setQrOpen(false)}
         onRecharge={() => setTab("card")}
       />
@@ -370,6 +373,8 @@ function ClientHeader({
 
 function ClientHome({
   card,
+  name,
+  userId,
   onScan,
   onRecharge,
   onCard,
@@ -386,6 +391,8 @@ function ClientHome({
   onHidePartnerAd,
 }: {
   card: PayzikCard | null;
+  name: string;
+  userId: string;
   onScan: () => void;
   onRecharge: () => void;
   onCard: () => void;
@@ -455,7 +462,7 @@ function ClientHome({
             className="hidden shrink-0 active:scale-95 min-[360px]:block"
             aria-label="Afficher mon QR"
           >
-            <MiniQr payload={card ? cardQrPayload(card) : ""} />
+            <MiniQr payload={card ? cardQrPayload({ ...card, ownerId: userId, ownerName: name }) : ""} />
           </button>
           <div className="min-w-0 flex-1">
             <Btn variant="soft" className="w-full !text-[11px]" onClick={onQr}>

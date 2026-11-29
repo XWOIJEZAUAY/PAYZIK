@@ -1501,7 +1501,18 @@ function Caisse({
         cloud
         onClose={() => setCardScanOpen(false)}
         onValid={(card) => {
-          setPendingPay({ method: "card", cardId: card.id });
+          if (card.ownerId && card.name && card.name !== "Carte PAYZIK") {
+            store.mergeClients([
+              {
+                id: card.ownerId,
+                name: card.name,
+                debtDh: 0,
+                since: new Date().toISOString(),
+                history: [],
+              },
+            ]);
+          }
+          setPendingPay({ method: "card", cardId: card.id, clientId: card.ownerId });
           setCardScanOpen(false);
           setConfirmOpen(true);
         }}
