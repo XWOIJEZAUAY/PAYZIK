@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { CreditCard, Plus } from "lucide-react";
 import { fmtDh } from "../../lib/format";
+import { cardQrPayload } from "../../lib/wallet";
 import type { PayzikCard } from "../../services/backend/payzikCards";
 import { Sheet } from "./ui";
 
@@ -24,7 +25,7 @@ export function ClientCardSheet({
   useEffect(() => {
     if (!open || !card) return;
     let alive = true;
-    QRCode.toDataURL(card.code, {
+    QRCode.toDataURL(cardQrPayload(card), {
       margin: 1,
       width: 200,
       color: { dark: "#21152C", light: "#FFFFFF" },
@@ -32,7 +33,7 @@ export function ClientCardSheet({
       .then((url) => { if (alive) setQr(url); })
       .catch(() => setQr(""));
     return () => { alive = false; };
-  }, [open, card?.code]);
+  }, [open, card?.id, card?.code]);
 
   if (!open || !card) return null;
 

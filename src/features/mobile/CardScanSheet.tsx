@@ -1,7 +1,8 @@
 import { AlertCircle, Loader2, ScanLine, Wallet } from "lucide-react";
 import jsQR from "jsqr";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PIN_THRESHOLD } from "../../lib/wallet";
+import { parseCardQr, PIN_THRESHOLD } from "../../lib/wallet";
+import { findCardByCode } from "../../services/backend/payzikCards";
 import type { WalletCard } from "../../types";
 import { fmtDh } from "../../lib/format";
 import { Btn, Sheet } from "./ui";
@@ -19,12 +20,14 @@ export function CardScanSheet({
   open,
   cards,
   totalDh,
+  cloud = false,
   onClose,
   onValid,
 }: {
   open: boolean;
   cards: WalletCard[];
   totalDh: number;
+  cloud?: boolean;
   onClose: () => void;
   onValid: (card: WalletCard) => void;
 }) {
@@ -36,29 +39,71 @@ export function CardScanSheet({
   const [error, setError] = useState("");
   const [cameraOn, setCameraOn] = useState(false);
   const [card, setCard] = useState<WalletCard | null>(null);
+  const [balanceKnown, setBalanceKnown] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [pin, setPin] = useState("");
 
   const findCard = useCallback(
-    (raw: string) => {
-      const code = raw.trim().toUpperCase();
-      return cards.find((c) => c.code.toUpperCase() === code) ?? null;
+    async (raw: string): Promise<{ card: WalletCard; balanceKnown: boolean } | null> => {
+      const parsed = parseCardQr(raw);
+      if (parsed.cardId) {
+        return {
+          card: {
+            id: parsed.cardId,
+            code: parsed.code ?? parsed.cardId,
+            name: "Carte PAYZIK",
+            balanceDh: totalDh,
+            createdAt: new Date().toISOString(),
+          },
+          balanceKnown: false,
+        };
+      }
+      const code = parsed.code ?? "";
+      const local = cards.find((c) => c.code.toUpperCase() === code.toUpperCase());
+      if (local) return { card: local, balanceKnown: true };
+      if (cloud && code) {
+        const res = await findCardByCode(code);
+        if (res.ok) {
+          return {
+            card: {
+              id: res.data.id,
+              code: res.data.code,
+              name: res.data.owner_name || res.data.name || "Carte PAYZIK",
+              balanceDh: res.data.balance_dh,
+              createdAt: new Date().toISOString(),
+            },
+            balanceKnown: true,
+          };
+        }
+      }
+      return null;
     },
-    [cards],
+    [cards, cloud, totalDh],
   );
 
-  const acceptRef = useRef<(code: string) => void>(() => {});
-  acceptRef.current = (code: string) => {
-    if (!code.trim()) return;
-    const found = findCard(code);
-    if (!found) {
-      setCard(null);
-      setError("Cette carte n'est pas valide — elle n'existe pas dans la base.");
-      return;
-    }
-    stop();
-    setError("");
-    setCard(found);
-    setPin("");
+  const acceptRef = useRef<(raw: string) => void>(() => {});
+  acceptRef.current = (raw: string) => {
+    if (!raw.trim()) return;
+    void (async () => {
+      setBusy(true);
+      setError("");
+      try {
+        const found = await findCard(raw);
+        if (!found) {
+          setCard(null);
+          setError(
+            "Cette carte n'est pas valide — présente un QR PAYZIK à jour ou saisis le code imprimé.",
+          );
+          return;
+        }
+        stop();
+        setCard(found.card);
+        setBalanceKnown(found.balanceKnown);
+        setPin("");
+      } finally {
+        setBusy(false);
+      }
+    })();
   };
 
   const stop = useCallback(() => {
@@ -76,6 +121,7 @@ export function CardScanSheet({
     setManual("");
     setError("");
     setCard(null);
+    setBalanceKnown(true);
     setPin("");
     let alive = true;
 
@@ -146,8 +192,8 @@ export function CardScanSheet({
   if (!open) return null;
 
   const needPin = !!card?.pin && totalDh >= PIN_THRESHOLD;
-  const enough = !!card && card.balanceDh >= totalDh;
-  const canPay = !!card && enough && (!needPin || pin === card.pin);
+  const enough = !balanceKnown || (!!card && card.balanceDh >= totalDh);
+  const canPay = !!card && enough && !busy && (!needPin || pin === card.pin);
 
   return (
     <Sheet open onClose={onClose} title="Paiement par carte PAYZIK">
@@ -184,7 +230,7 @@ export function CardScanSheet({
           >
             <input
               value={manual}
-              onChange={(e) => setManual(e.target.value.toUpperCase())}
+              onChange={(e) => setManual(e.target.value)}
               placeholder="Code carte (PZK-XXXX-XXXX)"
               className="h-10 min-w-0 flex-1 rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-3 font-mono text-[11px] outline-none focus:border-[#E91E83]"
             />
@@ -209,7 +255,7 @@ export function CardScanSheet({
           <div className="mt-2 flex items-end justify-between border-t border-[#E9DDF2] pt-2">
             <span className="text-[11px] text-[#81748A]">Solde disponible</span>
             <span className="font-mono text-[17px] font-bold text-[#059669]">
-              {fmtDh(card.balanceDh)}
+              {balanceKnown ? fmtDh(card.balanceDh) : "Vérifié en caisse"}
             </span>
           </div>
           <div className="flex items-end justify-between">
@@ -241,6 +287,7 @@ export function CardScanSheet({
             if (!card) onClose();
             else {
               setCard(null);
+              setBalanceKnown(true);
               setError("");
               setPin("");
               setManual("");

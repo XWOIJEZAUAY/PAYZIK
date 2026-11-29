@@ -38,6 +38,7 @@ import { listActiveOffers, type ShopOffer } from "../../services/backend/payzikO
 import { listPartnerAds, type PartnerAd } from "../../services/backend/payzikPartnerAds";
 import type { Ad } from "../../types";
 import { fmtDh } from "../../lib/format";
+import { cardQrPayload } from "../../lib/wallet";
 import { getSupabaseClient, type Profile } from "../../services/auth";
 import type { Establishment } from "../../types";
 import { CloudRechargePanel } from "../customer/CloudRechargePanel";
@@ -454,7 +455,7 @@ function ClientHome({
             className="hidden shrink-0 active:scale-95 min-[360px]:block"
             aria-label="Afficher mon QR"
           >
-            <MiniQr code={card?.code ?? ""} />
+            <MiniQr payload={card ? cardQrPayload(card) : ""} />
           </button>
           <div className="min-w-0 flex-1">
             <Btn variant="soft" className="w-full !text-[11px]" onClick={onQr}>
@@ -584,13 +585,13 @@ function ClientHome({
   );
 }
 
-/** QR personnel réel, généré depuis le code de la carte (jamais une image statique). */
-function MiniQr({ code }: { code: string }) {
+/** QR personnel réel, généré depuis la carte (jamais une image statique). */
+function MiniQr({ payload }: { payload: string }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     let alive = true;
-    if (!code) return;
-    QRCode.toDataURL(code, {
+    if (!payload) return;
+    QRCode.toDataURL(payload, {
       margin: 0,
       width: 96,
       color: { dark: "#51206F", light: "#FFFFFF" },
@@ -598,7 +599,7 @@ function MiniQr({ code }: { code: string }) {
       .then((u) => { if (alive) setUrl(u); })
       .catch(() => { if (alive) setUrl(""); });
     return () => { alive = false; };
-  }, [code]);
+  }, [payload]);
   return (
     <span className="flex h-[60px] w-[60px] items-center justify-center overflow-hidden rounded-xl border border-[#E9DDF2] bg-white">
       {url ? (

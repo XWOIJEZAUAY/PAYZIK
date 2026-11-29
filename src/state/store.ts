@@ -128,7 +128,11 @@ export function useStore(userId = "anon") {
 
   /** Encaisse le panier (cash / carte / kridi). Retourne la vente créée. */
   const checkout = useCallback(
-    async (method: Sale["method"], clientId?: string): Promise<Sale | null> => {
+    async (
+      method: Sale["method"],
+      clientId?: string,
+      shopId?: string | null,
+    ): Promise<Sale | null> => {
       if (cart.length === 0) return null;
       const lines = cart.map((l) => {
         const p = productById(l.productId)!;
@@ -148,7 +152,7 @@ export function useStore(userId = "anon") {
 
       // Les comptes authentifiés écrivent dans PostgreSQL avant tout effet local.
       if (/^[0-9a-f]{8}-/i.test(userId)) {
-        const saved = await recordSale(sale);
+        const saved = await recordSale(sale, shopId ?? null);
         if (!saved.ok) return null;
       }
 
@@ -456,6 +460,33 @@ export function useStore(userId = "anon") {
     [cards, cart.length, cartTotal, checkout, recordCardTx],
   );
 
+  /** Fusionne les clients liés en base sans écraser le carnet Kridi local. */
+  const mergeClients = useCallback(
+    (incoming: Client[]) => {
+      setClients((prev) => {
+        const byId = new Map(prev.map((c) => [c.id, c]));
+        for (const next of incoming) {
+          const old = byId.get(next.id);
+          byId.set(
+            next.id,
+            old
+              ? {
+                  ...next,
+                  debtDh: old.debtDh,
+                  since: old.since,
+                  history: old.history,
+                  phone: next.phone ?? old.phone,
+                  note: old.note,
+                }
+              : next,
+          );
+        }
+        return [...byId.values()];
+      });
+    },
+    [setClients],
+  );
+
   const updateCard = useCallback(
     (cardId: string, patch: Partial<Pick<WalletCard, "name" | "phone" | "pin">>) => {
       setCards((cs) => cs.map((c) => (c.id === cardId ? { ...c, ...patch } : c)));
@@ -518,6 +549,7 @@ export function useStore(userId = "anon") {
     checkout,
     voidSale,
     payDebt,
+    mergeClients,
     addClient,
     addDebt,
     updateClient,

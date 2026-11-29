@@ -45,7 +45,11 @@ import { daysSince, fmtDh } from "../../lib/format";
 import { aiLangLabel, getAiLang, setAiLang, type AiLang } from "../../lib/aiLang";
 import { PIN_THRESHOLD } from "../../lib/wallet";
 import { resizeImageFile, searchProductImage } from "../../services/imageSearch";
-import { listMyShops } from "../../services/backend/payzikCards";
+import {
+  listMyShops,
+  listShopClients,
+  payGeneralCard,
+} from "../../services/backend/payzikCards";
 import { listShopOrders, type PrepOrder } from "../../services/backend/payzikOrders";
 import type { Profile } from "../../services/auth";
 import {
@@ -194,10 +198,26 @@ export function MerchantSpace({
         setShopCity(shop.city ?? "");
         setShopImage(shop.image ?? null);
         setShopIds(res.data.map((s) => s.id));
+
+        // Les clients viennent de PostgreSQL (liens boutique <-> client), pas du localStorage.
+        const cloud = await listShopClients();
+        if (alive && cloud.ok) {
+          const linked: Client[] = cloud.data
+            .filter((sc) => sc.status !== "blocked")
+            .map((sc) => ({
+              id: sc.client_id,
+              name: sc.profile?.name?.trim() || "Client PAYZIK",
+              debtDh: 0,
+              since: sc.linked_at,
+              history: [],
+              phone: sc.profile?.phone ?? undefined,
+            }));
+          store.mergeClients(linked);
+        }
       }
     })();
     return () => { alive = false; };
-  }, [shopRevision]);
+  }, [shopRevision, store.mergeClients]);
 
   const storeName = shopName;
 
@@ -230,6 +250,7 @@ export function MerchantSpace({
             notify={notify}
             merchantName={storeName}
             shopName={shopName}
+            shopIds={shopIds}
             shopBadge={
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-[#8136A8] to-[#E91E83] text-white font-bold text-[10px]">
                 {shopName.split(" ")[0]?.[0] ?? "M"}
@@ -797,12 +818,14 @@ function Caisse({
   merchantName,
   shopBadge,
   shopName,
+  shopIds,
 }: {
   store: StoreType;
   notify: (m: string) => void;
   merchantName?: string;
   shopBadge?: React.ReactNode;
   shopName?: string;
+  shopIds: string[];
 }) {
   const [msgs, setMsgs] = useState<VoiceMsg[]>([]);
   const [draft, setDraft] = useState("");
@@ -964,9 +987,33 @@ function Caisse({
       notify("Panier vide");
       return;
     }
-    const sale = cardId
-      ? await store.checkoutWithCard(cardId)
-      : await store.checkout(method, clientId);
+
+    let sale: Awaited<ReturnType<StoreType["checkout"]>> = null;
+    let cardError = "";
+    if (cardId) {
+      const shopId = shopIds[0];
+      if (!shopId) {
+        notify("Boutique non chargée — réessaie dans un instant.");
+        return;
+      }
+      const idem = `pos-${shopId}-${cardId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const paid = await payGeneralCard(
+        cardId,
+        shopId,
+        store.cartTotal,
+        `Ticket caisse #${store.ticketNo}`,
+        idem,
+      );
+      if (!paid.ok) {
+        cardError = paid.error;
+      } else {
+        sale = await store.checkout("card", clientId, shopId);
+        if (!sale) notify("Carte débitée, mais la vente n'a pas pu être enregistrée. Vérifie le ticket.");
+      }
+    } else {
+      sale = await store.checkout(method, clientId, shopIds[0] ?? null);
+    }
+
     setConfirmOpen(false);
     if (!sale) {
       say({
@@ -974,7 +1021,11 @@ function Caisse({
         kind: "error",
         text: cardId ? "Carte invalide." : "Encaissement non enregistré.",
       });
-      notify(cardId ? "Carte non valide ou solde insuffisant" : "Encaissement non enregistré. Réessaie.");
+      notify(
+        cardId
+          ? `Carte non valide ou solde insuffisant${cardError ? ` : ${cardError}` : ""}`
+          : "Encaissement non enregistré. Réessaie.",
+      );
       return;
     }
     setLastSale({ id: sale.id, label: `${fmtDh(sale.totalDh)} · ticket #${sale.ticketNo}` });
@@ -1447,9 +1498,10 @@ function Caisse({
         open={cardScanOpen}
         cards={store.cards}
         totalDh={store.cartTotal}
+        cloud
         onClose={() => setCardScanOpen(false)}
         onValid={(card) => {
-          setPendingPay({ method: "wallet", cardId: card.id });
+          setPendingPay({ method: "card", cardId: card.id });
           setCardScanOpen(false);
           setConfirmOpen(true);
         }}
@@ -1489,15 +1541,7 @@ function Caisse({
         </div>
         {pendingPay?.cardId && (
           <p className="mt-2 text-[11px] font-semibold text-[#21152C]">
-            Carte {store.cards.find((c) => c.id === pendingPay.cardId)?.name ?? ""} · solde après
-            paiement{" "}
-            {fmtDh(
-              Math.max(
-                0,
-                (store.cards.find((c) => c.id === pendingPay.cardId)?.balanceDh ?? 0) -
-                  store.cartTotal,
-              ),
-            )}
+            Carte client PAYZIK — débit vérifié en base avant enregistrement du ticket.
           </p>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">

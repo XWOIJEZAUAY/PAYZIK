@@ -40,6 +40,15 @@ export type RechargeRequest = {
   rejection_reason: string | null;
 };
 
+export type ShopClient = {
+  id: string;
+  shop_id: string;
+  client_id: string;
+  status: string;
+  linked_at: string;
+  profile: { id: string; name: string | null; phone: string | null } | null;
+};
+
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
 async function client() {
@@ -250,6 +259,53 @@ export async function listMyCards(): Promise<Result<PayzikCard[]>> {
     .order("created_at", { ascending: false });
   if (error) return { ok: false, error: error.message };
   return { ok: true, data: (data ?? []) as PayzikCard[] };
+}
+
+/** Clients réellement liés aux boutiques du marchand (RLS : ses boutiques uniquement). */
+export async function listShopClients(): Promise<Result<ShopClient[]>> {
+  const sb = await client();
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
+
+  // RPC enrichie (quand la migration est appliquée) : identité réelle du client.
+  const rpc = await sb.rpc("list_shop_clients", {});
+  if (!rpc.error && Array.isArray(rpc.data)) {
+    return { ok: true, data: rpc.data as ShopClient[] };
+  }
+
+  // Repli sans la RPC : liens seuls, le nom sera "Client PAYZIK".
+  const { data, error } = await sb
+    .from("shop_clients")
+    .select("id, shop_id, client_id, status, linked_at")
+    .order("linked_at", { ascending: false });
+  if (error) return { ok: false, error: error.message };
+
+  const rows = (data ?? []) as Array<Omit<ShopClient, "profile">>;
+  const dataRows: ShopClient[] = rows.map((r) => ({
+    id: r.id,
+    shop_id: r.shop_id,
+    client_id: r.client_id,
+    status: r.status,
+    linked_at: r.linked_at,
+    profile: null,
+  }));
+  return { ok: true, data: dataRows };
+}
+
+/** Résolution d'un code QR client par un marchand (RPC SECURITY DEFINER). */
+export async function findCardByCode(
+  code: string,
+): Promise<Result<PayzikCard & { owner_name?: string | null }>> {
+  const sb = await client();
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
+  const { data, error } = await sb.rpc("find_card_by_code", { p_code: code });
+  if (error) return { ok: false, error: error.message };
+  const r = data as {
+    ok?: boolean;
+    card?: PayzikCard & { owner_name?: string | null };
+    error?: string;
+  };
+  if (!r?.ok || !r.card) return { ok: false, error: r?.error ?? "Carte introuvable" };
+  return { ok: true, data: r.card };
 }
 
 export async function requestShopCardRecharge(
