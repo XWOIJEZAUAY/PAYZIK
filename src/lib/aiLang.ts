@@ -1,3 +1,5 @@
+import { tachelhiytExamples } from "./tachelhiytDataset";
+
 /** Langue de l'agent IA : français, darija (par défaut) ou tachelhit (amazigh du Souss). */
 export type AiLang = "fr" | "darija" | "tachelhit";
 
@@ -59,6 +61,9 @@ PHRASES TYPES (utilise-les) :
 - « Ighdwi rbi trit atkhlst slcarta n payzik s9rbd s scan ratkhlst rllas toutswit. »
 - Crédit : « credi » (tachelhit) pour le kridi.
 - Merci : « Tanmirt », au revoir : « Ar tufat ».
+
+EXEMPLES RÉELS TACHELHIT ↔ DARIJA (corpus parallèle ICNLSP-2025, licence MIT — transcriptions uniquement) :
+${tachelhiytExamples(60)}
 
 Les nombres peuvent être dits en tachelhit ou en français. Réponds en tachelhit, une phrase courte et chaleureuse.
 

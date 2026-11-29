@@ -3459,7 +3459,9 @@ begin
         raise exception 'idempotency_key_reuse' using errcode = '22023';
       end if;
 
-      v_id := v_existing.id;
+      -- Doublon : on renvoie NULL pour que l'appelant court-circuite
+      -- les effets de bord (débit/crédit du solde, ledger, audit).
+      v_id := null;
   end;
 
   return v_id;

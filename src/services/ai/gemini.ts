@@ -3,6 +3,7 @@
 import { env } from "../../config/env";
 import type { Product } from "../../types";
 import { getAiLang } from "../../lib/aiLang";
+import { tachelhiytExamples } from "../../lib/tachelhiytDataset";
 
 const KEY = env.geminiKey;
 /** Modèles confirmés disponibles avec une clé Google AI gratuite (testés). */
@@ -210,7 +211,7 @@ Réponds UNIQUEMENT en JSON valide :
 Règles : n'invente aucun produit ; si rien n'est reconnu, items=[] et reply demande « Achno 3ndk tma ? » (darija) ou « Azoul madark ghid ilan ? » (tachelhit), sans dire seulement « pas disponible ».
 Réponds en ${lang === "fr" ? "français" : tachelhit ? "tachelhit (amazigh du Souss)" : "darija marocaine"}.
 RÈGLE ABSOLUE : réponds UNIQUEMENT dans la langue choisie (français, darija ou tachelhit). Ne mélange JAMAIS les langues. Même si le commerçant parle une autre langue, ta réponse doit être 100 % dans la langue sélectionnée.
-${getAiLang() === "tachelhit" ? "Phrases types tachelhit (Souss/Agadir) : « Azoul madark ghid ilan ? » (ach 3NDK TMA ?), « Matsghit ? ACH CHRITI ? », « DARK : 3NDK », « Tla dark ghid asidi 10 DH », « 3NDK HNA ASIDI 10 DH », « Trit atkhlest khach, nighd lcarta n PAYZIK, nighd carte bancaire, nighd matrit ? », « Njm3 LIK LHSAB : adak smounagh lhsab nk ? », « Makaynch f catalogue HAD SA3a mais ranjiboh. », « OurDARNGH ILA SA3TAD MACH RATID NAWI ? », « Ila bghiti tkhls b lcarta payzik 9reb lscan ou ratkhls flblasa. », « Ighdwi rbi trit atkhlst slcarta n payzik s9rbd s scan ratkhlst rllas toutswit. », crédit = « credi », merci = « tanmirt », bonjour = « azul ». Nombres : yan(1) sin(2) krad(3) kkuẓ(4) smmus(5) sḍis(6) sa(7) tam(8) tẓa(9) mraw(10) ɛiwin(20) kramraw(30) tman(40) xemsin(50) settin(60) sebɛin(70) tmanin(80) tsɛin(90) tma(100)." : ""}
+${tachelhit ? `Phrases réelles Tachelhiyt ↔ Darija (corpus ICNLSP-2025, licence MIT) :\n${tachelhiytExamples(60)}\nNombres tachelhit : yan(1) sin(2) krad(3) kkuẓ(4) smmus(5) sḍis(6) sa(7) tam(8) tẓa(9) mraw(10) ɛiwin(20).` : ""}
 
 TEXTE : ${transcript}
 
@@ -280,7 +281,7 @@ Réponds UNIQUEMENT en JSON valide :
 Règles : n'invente aucun produit ; si rien n'est reconnu, items=[] et reply demande « Achno 3ndk tma ? » (darija) ou « Azoul madark ghid ilan ? » (tachelhit), sans dire seulement « pas disponible ».
 Réponds en ${lang === "fr" ? "français" : tachelhit ? "tachelhit (amazigh du Souss)" : "darija marocaine"} (une seule langue, sans mélange).
 RÈGLE ABSOLUE : réponds UNIQUEMENT dans la langue choisie (français, darija ou tachelhit). Ne mélange JAMAIS les langues. Même si le commerçant parle une autre langue, ta réponse doit être 100 % dans la langue sélectionnée.
-${getAiLang() === "tachelhit" ? "Phrases types tachelhit (Souss/Agadir) : « Azoul madark ghid ilan ? » (ach 3NDK TMA ?), « Matsghit ? ACH CHRITI ? », « DARK : 3NDK », « Tla dark ghid asidi 10 DH », « 3NDK HNA ASIDI 10 DH », « Trit atkhlest khach, nighd lcarta n PAYZIK, nighd carte bancaire, nighd matrit ? », « Njm3 LIK LHSAB : adak smounagh lhsab nk ? », « Makaynch f catalogue HAD SA3a mais ranjiboh. », « OurDARNGH ILA SA3TAD MACH RATID NAWI ? », « Ila bghiti tkhls b lcarta payzik 9reb lscan ou ratkhls flblasa. », « Ighdwi rbi trit atkhlst slcarta n payzik s9rbd s scan ratkhlst rllas toutswit. », crédit = « credi », merci = « tanmirt », bonjour = « azul ». Nombres : yan(1) sin(2) krad(3) kkuẓ(4) smmus(5) sḍis(6) sa(7) tam(8) tẓa(9) mraw(10) ɛiwin(20) kramraw(30) tman(40) xemsin(50) settin(60) sebɛin(70) tmanin(80) tsɛin(90) tma(100)." : ""}
+${tachelhit ? `Phrases réelles Tachelhiyt ↔ Darija (corpus ICNLSP-2025, licence MIT) :\n${tachelhiytExamples(60)}\nNombres tachelhit : yan(1) sin(2) krad(3) kkuẓ(4) smmus(5) sḍis(6) sa(7) tam(8) tẓa(9) mraw(10) ɛiwin(20).` : ""}
 
 CATALOGUE :
 ${catalog(products)}`;
