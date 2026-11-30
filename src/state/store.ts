@@ -55,6 +55,27 @@ export function useStore(userId = "anon") {
   // modifié quelque chose entre-temps).
   const dirtyRef = useRef(false);
   const hydratedRef = useRef<string | null>(null);
+
+  const applyCloudProducts = useCallback((cloud: Product[]) => {
+    setProducts((local) => {
+      const merged = [...local];
+      for (const product of cloud) {
+        const idx = merged.findIndex((p) => p.id === product.id);
+        if (idx >= 0) merged[idx] = { ...merged[idx], ...product };
+        else merged.push(product);
+      }
+      return merged;
+    });
+  }, []);
+
+  /** Renvoie false si le réseau a échoué : l'UI peut proposer un réessai. */
+  const refreshProducts = useCallback(async () => {
+    const res = await fetchMyPublishedProducts(userId);
+    if (!res.ok || res.data.length === 0) return false;
+    applyCloudProducts(res.data);
+    return true;
+  }, [applyCloudProducts, userId]);
+
   useEffect(() => {
     if (hydratedRef.current === userId) return;
     hydratedRef.current = userId;
@@ -64,20 +85,12 @@ export function useStore(userId = "anon") {
     void (async () => {
       const res = await fetchMyPublishedProducts(userId);
       if (!alive || !res.ok || dirtyRef.current || res.data.length === 0) return;
-      setProducts((local) => {
-        const merged = [...local];
-        for (const cloud of res.data) {
-          const idx = merged.findIndex((p) => p.id === cloud.id);
-          if (idx >= 0) merged[idx] = { ...merged[idx], ...cloud };
-          else merged.push(cloud);
-        }
-        return merged;
-      });
+      applyCloudProducts(res.data);
     })();
     return () => {
       alive = false;
     };
-  }, [userId]);
+  }, [applyCloudProducts, userId]);
 
   const syncProducts = useCallback(
     (list: Product[]) => {
@@ -549,6 +562,7 @@ export function useStore(userId = "anon") {
     cards,
     cardTx,
     productById,
+    refreshProducts,
     addToCart,
     setQty,
     clearCart,

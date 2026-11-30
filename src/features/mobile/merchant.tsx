@@ -2024,6 +2024,14 @@ function MerchantStock({
   const [active, setActive] = useState<Product | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+
+  const retrySync = async () => {
+    setSyncing(true);
+    const ok = await store.refreshProducts();
+    setSyncing(false);
+    notify(ok ? "Catalogue synchronisé." : "Synchronisation impossible pour l'instant.");
+  };
 
   // Comme avant : on complète automatiquement les photos des références
   // les plus utilisées (Open Food Facts), une seule fois par session.
@@ -2199,12 +2207,22 @@ function MerchantStock({
             hint={store.products.length ? "Changez de catégorie ou de recherche." : "Ajoutez votre premier produit pour alimenter la caisse."}
           />
           {store.products.length === 0 && (
-            <button
-              onClick={() => setAdding(true)}
-              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#E91E83] text-[12px] font-bold text-white active:scale-[.99]"
-            >
-              <Plus size={15} /> Ajouter un produit
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setAdding(true)}
+                className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#E91E83] text-[12px] font-bold text-white active:scale-[.99]"
+              >
+                <Plus size={15} /> Ajouter
+              </button>
+              <button
+                onClick={() => void retrySync()}
+                disabled={syncing}
+                className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#E9DDF2] bg-white text-[12px] font-bold text-[#51206F] active:scale-[.99] disabled:opacity-60"
+              >
+                <RotateCcw size={14} className={syncing ? "animate-spin" : ""} />
+                {syncing ? "Patientez…" : "Synchroniser"}
+              </button>
+            </div>
           )}
         </div>
       )}
