@@ -1,5 +1,7 @@
 # Présentation de l'application Mobile PAYZIK
 
+PAYZIK est une caisse intelligente pour les petits commerces marocains. Elle permet de vendre, gérer le stock, suivre le crédit client, utiliser des cartes rechargeables, recevoir des commandes, faire des promotions, être visible sur une carte locale et recevoir des notifications. Elle fonctionne sur téléphone, peut être installée comme app, et utilise Supabase pour la synchronisation. Le modèle économique peut combiner abonnement premium, commissions sur paiements, publicité locale et services avancés. Le projet est déjà en production partielle, avec une base technique solide mais encore des améliorations à faire sur l'audit UX, la sécurité et les revenus.
+
 ## 1. Identité du produit
 
 - Nom du produit : PAYZIK POS / PAYZIK — "Le réseau des commerces connectés".
