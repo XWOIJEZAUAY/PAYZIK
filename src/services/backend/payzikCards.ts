@@ -11,6 +11,9 @@ export type Shop = {
   is_active: boolean;
   city?: string | null;
   address?: string | null;
+  neighbourhood?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   phone?: string | null;
   responsible_name?: string | null;
   image?: string | null;
@@ -62,19 +65,51 @@ export async function listShops(): Promise<Result<Shop[]>> {
   if (!sb) return { ok: false, error: "Supabase non configuré" };
   const { data, error } = await sb
     .from("shops")
-    .select("id, shop_name, owner_user_id, verified, in_network, is_active, city, address, image, phone, responsible_name")
+    .select("id, shop_name, owner_user_id, verified, in_network, is_active, city, address, neighbourhood, latitude, longitude, image, phone, responsible_name")
     .eq("is_active", true)
     .order("shop_name", { ascending: true });
   if (error) return { ok: false, error: error.message };
   return { ok: true, data: (data ?? []) as Shop[] };
 }
 
+/** Champs strictement publics nécessaires à la carte, retournés par une RPC SECURITY DEFINER. */
+export type PublicMapShop = {
+  id: string;
+  shop_name: string;
+  category: string | null;
+  city: string | null;
+  address: string | null;
+  neighbourhood: string | null;
+  image: string | null;
+  latitude: number;
+  longitude: number;
+};
+
+export async function listPublicMapShops(
+  city?: string | null,
+  neighbourhood?: string | null,
+): Promise<Result<PublicMapShop[]>> {
+  const sb = await client();
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
+  const { data, error } = await sb.rpc("payzik_public_map_shops", {
+    p_city: city?.trim() || null,
+    p_neighbourhood: neighbourhood?.trim() || null,
+  });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data: (data ?? []) as PublicMapShop[] };
+}
+
 export type ShopDetails = {
   city?: string | null;
   address?: string | null;
+  neighbourhood?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   phone?: string | null;
   responsible?: string | null;
   image?: string | null;
+  /** null = conserver l'état actuel ; true/false = publier ou dépublier. */
+  publish?: boolean | null;
 };
 
 export async function createShop(
@@ -90,6 +125,10 @@ export async function createShop(
     p_phone: details?.phone ?? null,
     p_responsible: details?.responsible ?? null,
     p_image: details?.image ?? null,
+    p_latitude: details?.latitude ?? null,
+    p_longitude: details?.longitude ?? null,
+    p_neighbourhood: details?.neighbourhood ?? null,
+    p_publish: details?.publish ?? null,
   });
   if (error) return { ok: false, error: error.message };
   const r = data as { ok?: boolean; shop_id?: string; error?: string };
@@ -111,6 +150,10 @@ export async function updateShop(
     p_phone: details.phone ?? null,
     p_responsible: details.responsible ?? null,
     p_image: details.image ?? null,
+    p_latitude: details.latitude ?? null,
+    p_longitude: details.longitude ?? null,
+    p_neighbourhood: details.neighbourhood ?? null,
+    p_publish: details.publish ?? null,
   });
   if (error) return { ok: false, error: error.message };
   const r = data as { ok?: boolean; error?: string };
@@ -125,7 +168,7 @@ export async function listMyShops(): Promise<Result<Shop[]>> {
   if (!u.user) return { ok: false, error: "Non connecté" };
   const { data, error } = await sb
     .from("shops")
-    .select("id, shop_name, owner_user_id, verified, in_network, is_active, city, address, phone, responsible_name, image")
+    .select("id, shop_name, owner_user_id, verified, in_network, is_active, city, address, neighbourhood, latitude, longitude, phone, responsible_name, image")
     .eq("owner_user_id", u.user.id)
     .order("shop_name", { ascending: true });
   if (error) return { ok: false, error: error.message };

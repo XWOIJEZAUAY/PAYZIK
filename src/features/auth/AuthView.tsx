@@ -6,6 +6,12 @@ import {
   type ShopOnboarding, type Profile,
 } from "../../services/auth";
 import { Button, Card, Input } from "../../components/ui";
+import { ShopLocationFields } from "../mobile/ShopLocationFields";
+import {
+  EMPTY_LOCATION,
+  hasValidLocation,
+  type ShopLocationValue,
+} from "../mobile/shopLocation";
 import { PlanPicker } from "./PlanPicker";
 
 export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
@@ -23,8 +29,8 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
   const [newPassword, setNewPassword] = useState("");
   const [otpMode, setOtpMode] = useState<"signup" | "reset" | null>(null);
   const [shopName, setShopName] = useState("");
-  const [shopCity, setShopCity] = useState("");
-  const [shopAddress, setShopAddress] = useState("");
+  const [shopLocation, setShopLocation] = useState<ShopLocationValue>(EMPTY_LOCATION);
+  const [publish, setPublish] = useState(true);
   const [shopPhone, setShopPhone] = useState("");
   const [shopImage, setShopImage] = useState<string | null>(null);
   const [profilePhone, setProfilePhone] = useState("");
@@ -51,10 +57,14 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
       shop: role === "merchant" && shopName.trim()
         ? {
             name: shopName.trim(),
-            city: shopCity.trim() || null,
-            address: shopAddress.trim() || null,
+            city: shopLocation.city.trim() || null,
+            address: shopLocation.address.trim() || null,
+            neighbourhood: shopLocation.neighbourhood.trim() || null,
+            latitude: shopLocation.latitude,
+            longitude: shopLocation.longitude,
             phone: shopPhone.trim() || null,
             image: shopImage,
+            publish,
           }
         : undefined,
     });
@@ -64,10 +74,14 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
     role === "merchant" && shopName.trim()
       ? {
           name: shopName.trim(),
-          city: shopCity.trim() || null,
-          address: shopAddress.trim() || null,
+          city: shopLocation.city.trim() || null,
+          address: shopLocation.address.trim() || null,
+          neighbourhood: shopLocation.neighbourhood.trim() || null,
+          latitude: shopLocation.latitude,
+          longitude: shopLocation.longitude,
           phone: shopPhone.trim() || null,
           image: shopImage,
+          publish,
         }
       : undefined;
 
@@ -89,6 +103,10 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
       }
       if (missing.length) {
         setError(`${missing.join(", ")} requis`);
+        return;
+      }
+      if (role === "merchant" && publish && !hasValidLocation(shopLocation)) {
+        setError("Ajoute la position de la boutique avant de la publier, ou choisis le mode brouillon.");
         return;
       }
     }
@@ -202,8 +220,19 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               <>
                 <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Responsable commercial *" />
                 <Input value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="Nom du hanout (boutique) *" />
-                <Input value={shopCity} onChange={(e) => setShopCity(e.target.value)} placeholder="Ville" />
-                <Input value={shopAddress} onChange={(e) => setShopAddress(e.target.value)} placeholder="Adresse" />
+                <ShopLocationFields value={shopLocation} onChange={setShopLocation} />
+                <label className="flex items-start gap-2 text-xs text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={publish}
+                    onChange={(e) => setPublish(e.target.checked)}
+                    className="mt-0.5 accent-[#E91E83]"
+                  />
+                  <span>
+                    <strong>Publier la boutique</strong> — visible sur la carte uniquement si la position est définie.
+                    Décoche pour enregistrer un brouillon.
+                  </span>
+                </label>
                 <Input value={shopPhone} onChange={(e) => setShopPhone(e.target.value)} placeholder="Téléphone" />
                 <label className="block text-xs text-slate-500">
                   Photo de la boutique (optionnel)

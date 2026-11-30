@@ -33,9 +33,14 @@ export type ShopOnboarding = {
   name?: string | null;
   city?: string | null;
   address?: string | null;
+  neighbourhood?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   phone?: string | null;
   responsible?: string | null;
   image?: string | null;
+  /** false = brouillon non visible publiquement. */
+  publish?: boolean;
 };
 
 export type ShopSummary = {
@@ -43,6 +48,9 @@ export type ShopSummary = {
   name: string;
   city?: string | null;
   address?: string | null;
+  neighbourhood?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   phone?: string | null;
   responsible?: string | null;
   image?: string | null;
@@ -229,6 +237,10 @@ async function completeOnboarding(input: OnboardingInput): Promise<{ ok: boolean
     p_shop_phone: input.shop?.phone ?? null,
     p_shop_image: input.shop?.image ?? null,
     p_premium: input.premium ?? false,
+    p_shop_latitude: input.shop?.latitude ?? null,
+    p_shop_longitude: input.shop?.longitude ?? null,
+    p_shop_neighbourhood: input.shop?.neighbourhood ?? null,
+    p_publish: input.shop?.publish ?? false,
   });
   if (error) return { ok: false, error: error.message };
   if (!data) return { ok: false, error: "Profil non retourné par la base" };

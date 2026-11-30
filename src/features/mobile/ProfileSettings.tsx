@@ -4,6 +4,12 @@ import { ArrowLeft, LogOut, Save, UserRound } from "lucide-react";
 import type { Profile as ProfileType } from "../../services/auth";
 import { updateProfile } from "../../services/auth";
 import { listMyShops, updateShop, type Shop } from "../../services/backend/payzikCards";
+import { ShopLocationFields } from "./ShopLocationFields";
+import {
+  EMPTY_LOCATION,
+  hasValidLocation,
+  type ShopLocationValue,
+} from "./shopLocation";
 
 type Props = {
   user: ProfileType;
@@ -56,8 +62,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
   const [image, setImage] = useState<string | null>(user.image ?? null);
   const [shop, setShop] = useState<Shop | null>(null);
   const [shopName, setShopName] = useState("");
-  const [shopCity, setShopCity] = useState("");
-  const [shopAddress, setShopAddress] = useState("");
+  const [shopLocation, setShopLocation] = useState<ShopLocationValue>(EMPTY_LOCATION);
   const [shopPhone, setShopPhone] = useState("");
   const [shopResponsible, setShopResponsible] = useState("");
   const [shopImage, setShopImage] = useState<string | null>(null);
@@ -72,8 +77,13 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
       const s = res.data[0];
       setShop(s);
       setShopName(s.shop_name ?? "");
-      setShopCity(s.city ?? "");
-      setShopAddress(s.address ?? "");
+      setShopLocation({
+        latitude: s.latitude ?? null,
+        longitude: s.longitude ?? null,
+        address: s.address ?? "",
+        city: s.city ?? "",
+        neighbourhood: s.neighbourhood ?? "",
+      });
       setShopPhone(s.phone ?? "");
       setShopResponsible(s.responsible_name ?? "");
       setShopImage(s.image ?? null);
@@ -81,7 +91,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
     return () => { alive = false; };
   }, [user.role]);
 
-  const save = async () => {
+  const save = async (publishOverride?: boolean) => {
     setBusy(true);
     const res = await updateProfile({
       name: name.trim() || null,
@@ -99,11 +109,15 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
     if (user.role === "merchant" && shop) {
       const sRes = await updateShop(shop.id, {
         name: shopName.trim() || null,
-        city: shopCity.trim() || null,
-        address: shopAddress.trim() || null,
+        city: shopLocation.city.trim() || null,
+        address: shopLocation.address.trim() || null,
+        neighbourhood: shopLocation.neighbourhood.trim() || null,
+        latitude: shopLocation.latitude,
+        longitude: shopLocation.longitude,
         phone: shopPhone.trim() || null,
         responsible: shopResponsible.trim() || null,
         image: shopImage,
+        publish: publishOverride ?? null,
       });
       if (!sRes.ok) {
         setBusy(false);
@@ -114,7 +128,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
     }
     setBusy(false);
     onUpdated(res.profile as ProfileType);
-    notify("Informations enregistrées");
+    notify(publishOverride === true ? "Boutique publiée sur la carte" : "Informations enregistrées");
     onClose();
   };
 
@@ -170,7 +184,20 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
 
         {user.role === "merchant" && (
           <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="text-[12px] font-bold uppercase tracking-wide text-[#8136A8]">Ma boutique</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[12px] font-bold uppercase tracking-wide text-[#8136A8]">Ma boutique</p>
+              {shop && (
+                <span
+                  className={`rounded-full px-2 py-1 text-[9px] font-bold ${
+                    shop.in_network && shop.is_active
+                      ? "bg-[#ECFDF5] text-[#059669]"
+                      : "bg-[#FCEAF4] text-[#DC2626]"
+                  }`}
+                >
+                  {shop.in_network && shop.is_active ? "Publiée" : "Brouillon"}
+                </span>
+              )}
+            </div>
             {shopImage && <img src={shopImage} alt="Photo de la boutique" className="h-28 w-full rounded-xl object-cover" />}
             <label className="block text-[11px] font-semibold text-slate-500">
               Photo de la boutique
@@ -185,10 +212,18 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
               />
             </label>
             <Field label="Nom du hanout" value={shopName} onChange={setShopName} />
-            <Field label="Ville" value={shopCity} onChange={setShopCity} />
-            <Field label="Adresse" value={shopAddress} onChange={setShopAddress} />
+            <ShopLocationFields value={shopLocation} onChange={setShopLocation} />
             <Field label="Téléphone" value={shopPhone} onChange={setShopPhone} />
             <Field label="Responsable" value={shopResponsible} onChange={setShopResponsible} />
+            {shop && !(shop.in_network && shop.is_active) && (
+              <button
+                onClick={() => void save(true)}
+                disabled={busy || !hasValidLocation(shopLocation)}
+                className="flex h-10 w-full items-center justify-center rounded-xl bg-[#E91E83] text-[12px] font-bold text-white disabled:opacity-40"
+              >
+                Publier la boutique
+              </button>
+            )}
           </section>
         )}
 

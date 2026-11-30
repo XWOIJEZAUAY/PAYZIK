@@ -2,6 +2,12 @@
 import { useState } from "react";
 import { Store, Wallet } from "lucide-react";
 import { completeGoogleSignup, type Profile } from "../../services/auth";
+import { ShopLocationFields } from "../mobile/ShopLocationFields";
+import {
+  EMPTY_LOCATION,
+  hasValidLocation,
+  type ShopLocationValue,
+} from "../mobile/shopLocation";
 import { PlanPicker } from "./PlanPicker";
 
 function Field({
@@ -36,8 +42,8 @@ export function GoogleSetup({
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [shopName, setShopName] = useState("");
-  const [shopCity, setShopCity] = useState("");
-  const [shopAddress, setShopAddress] = useState("");
+  const [shopLocation, setShopLocation] = useState<ShopLocationValue>(EMPTY_LOCATION);
+  const [publish, setPublish] = useState(true);
   const [shopPhone, setShopPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -49,6 +55,10 @@ export function GoogleSetup({
     }
     if (role === "merchant" && !shopName.trim()) {
       setError("Nom de la boutique requis.");
+      return;
+    }
+    if (role === "merchant" && publish && !hasValidLocation(shopLocation)) {
+      setError("Ajoute la position de la boutique avant de la publier, ou choisis le mode brouillon.");
       return;
     }
     setBusy(true);
@@ -63,10 +73,14 @@ export function GoogleSetup({
       responsible: role === "merchant" ? name.trim() || null : null,
       shop: role === "merchant" ? {
         name: shopName.trim(),
-        city: shopCity.trim() || null,
-        address: shopAddress.trim() || null,
+        city: shopLocation.city.trim() || null,
+        address: shopLocation.address.trim() || null,
+        neighbourhood: shopLocation.neighbourhood.trim() || null,
+        latitude: shopLocation.latitude,
+        longitude: shopLocation.longitude,
         phone: shopPhone.trim() || null,
         responsible: name.trim() || null,
+        publish,
       } : undefined,
     });
     if (!res.ok || !res.user) {
@@ -118,8 +132,19 @@ export function GoogleSetup({
             ) : (
               <>
                 <Field value={shopName} onChange={setShopName} placeholder="Nom de la boutique" />
-                <Field value={shopCity} onChange={setShopCity} placeholder="Ville" />
-                <Field value={shopAddress} onChange={setShopAddress} placeholder="Adresse" />
+                <ShopLocationFields value={shopLocation} onChange={setShopLocation} />
+                <label className="flex items-start gap-2 text-[11px] text-[#81748A]">
+                  <input
+                    type="checkbox"
+                    checked={publish}
+                    onChange={(e) => setPublish(e.target.checked)}
+                    className="mt-0.5 accent-[#E91E83]"
+                  />
+                  <span>
+                    <strong>Publier la boutique</strong> — visible sur la carte uniquement si la position est définie.
+                    Décoche pour enregistrer un brouillon.
+                  </span>
+                </label>
                 <Field value={shopPhone} onChange={setShopPhone} placeholder="Téléphone" />
                 <Field value={phone} onChange={setPhone} placeholder="Ton téléphone" />
               </>

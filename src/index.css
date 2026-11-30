@@ -122,4 +122,47 @@ html::before {
     visibility: hidden;
     pointer-events: none;
   }
+}/* ============================================================
+   CARTE PUBLIQUE — marqueurs PAYZIK
+   ============================================================ */
+.payzik-map-pin { background: transparent; border: 0; }
+.payzik-map-pin__dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 50% 50% 6px;
+  transform: rotate(-45deg);
+  background: linear-gradient(135deg, #E91E83 0%, #8136A8 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px rgba(33, 21, 44, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.payzik-map-pin__dot span {
+  transform: rotate(45deg);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+.payzik-map-cluster { background: transparent; border: 0; }
+.payzik-map-cluster__dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #F43F9E 0%, #8136A8 100%);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 14px rgba(33, 21, 44, 0.3);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 30px rgba(33, 21, 44, 0.18) !important;
+}
+.leaflet-popup-content { margin: 12px !important; }
+.leaflet-container a.leaflet-popup-close-button { top: 6px !important; right: 6px !important; color: #81748A !important; }

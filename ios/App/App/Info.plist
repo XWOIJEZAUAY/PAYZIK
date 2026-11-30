@@ -12,6 +12,8 @@
 	<string>Scanner les codes-barres et photographier les produits.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Enregistrer les commandes vocales en darija.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Indiquer l’adresse commerciale de la boutique sur la carte PAYZIK.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

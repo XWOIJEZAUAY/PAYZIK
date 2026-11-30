@@ -75,11 +75,11 @@ export function MerchantRecharges({ notify }: { notify: (m: string) => void }) {
   const create = async () => {
     if (!newShopName.trim()) return;
     setCreating(true);
-    const res = await createShop(newShopName.trim());
+    const res = await createShop(newShopName.trim(), { publish: false });
     setCreating(false);
     if (!res.ok) { notify(res.error); return; }
     setNewShopName("");
-    notify("Boutique créée.");
+    notify("Boutique créée en brouillon. Ajoute sa localisation dans « Mon profil » avant de la publier.");
     await refresh();
   };
 

@@ -1,5 +1,6 @@
 /** Espace CLIENT — accueil, carte, commerces et scanner. */
 import {
+  AlertCircle,
   ArrowDownToLine,
   ArrowRight,
   Bell,
@@ -15,6 +16,7 @@ import {
   MapPin,
   QrCode,
   ReceiptText,
+  RefreshCw,
   ScanLine,
   Search,
   ShoppingBag,
@@ -29,9 +31,11 @@ import {
 import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 import {
+  listPublicMapShops,
   listShops,
   payWithGeneralCard,
   type PayzikCard,
+  type PublicMapShop,
 } from "../../services/backend/payzikCards";
 import { listClientOrders, requestCardPayment, type PrepOrder } from "../../services/backend/payzikOrders";
 import { useClientSpending, type SpendingSummary } from "../../services/backend/payzikSpending";
@@ -48,6 +52,7 @@ import { ClientCatalog } from "./ClientCatalog";
 import { ClientCardSheet } from "./ClientCardSheet";
 import { ClientAgentModal } from "./ClientAgentModal";
 import { PartnerAdBanner } from "./PartnerAdBanner";
+import { ShopMap, type ShopMapItem } from "./ShopMap";
 import { GoogleAdBanner } from "./GoogleAdBanner";
 import { useClientCard } from "./useClientCard";
 import {
@@ -110,7 +115,10 @@ function useRealNetwork(): RealNetwork {
             name: x.shop_name,
             kind: "hanout" as const,
             city: x.city ?? "",
-            district: x.address ?? "",
+            district: x.neighbourhood || x.address || "",
+            neighbourhood: x.neighbourhood ?? null,
+            latitude: x.latitude ?? null,
+            longitude: x.longitude ?? null,
             image: x.image ?? null,
             rating: 0,
             reviews: 0,
@@ -884,17 +892,6 @@ function ClientCard({
 /* Commerces & offres                                                   */
 /* ------------------------------------------------------------------ */
 
-type ShopFilter = "all" | "hanout" | "cafe" | "boucherie" | "pharmacie" | "patisserie";
-
-const SHOP_FILTERS: { id: ShopFilter; label: string }[] = [
-  { id: "all", label: "Tout" },
-  { id: "hanout", label: "Hanouts" },
-  { id: "cafe", label: "Cafés" },
-  { id: "boucherie", label: "Boucheries" },
-  { id: "pharmacie", label: "Pharmacies" },
-  { id: "patisserie", label: "Pâtisseries" },
-];
-
 function ClientShops({
   onPay,
   onCatalog,
@@ -911,31 +908,104 @@ function ClientShops({
   ads: Ad[];
 }) {
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<ShopFilter>("all");
+  const [city, setCity] = useState("");
+  const [quarter, setQuarter] = useState("");
+  const [view, setView] = useState<"map" | "list">("map");
+  const [remote, setRemote] = useState<PublicMapShop[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [reload, setReload] = useState(0);
 
-  const list = shops.filter((e) => {
-    const okFilter =
-      filter === "all"
-        ? true
-        : filter === "boucherie"
-          ? e.tags.some((t) => /boucher|viande|grillade/i.test(t))
-          : e.kind === filter;
-    const okQ =
-      !q.trim() ||
-      e.name.toLowerCase().includes(q.toLowerCase()) ||
-      e.district.toLowerCase().includes(q.toLowerCase()) ||
-      e.city.toLowerCase().includes(q.toLowerCase());
-    return okFilter && okQ;
-  });
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError("");
+    void (async () => {
+      const res = await listPublicMapShops();
+      if (!alive) return;
+      if (res.ok) setRemote(res.data);
+      else setError(res.error);
+      setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, [reload]);
+
+  const cities = useMemo(
+    () => Array.from(new Set(remote.map((s) => s.city?.trim()).filter(Boolean))).sort() as string[],
+    [remote],
+  );
+  const quarters = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          remote
+            .filter((s) => !city || (s.city ?? "").toLowerCase().includes(city.toLowerCase()))
+            .map((s) => s.neighbourhood?.trim())
+            .filter(Boolean),
+        ),
+      ).sort() as string[],
+    [remote, city],
+  );
+
+  const ratedById = useMemo(() => new Map(shops.map((s) => [s.id, s])), [shops]);
+
+  const entries = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return remote
+      .filter((s) => !city || (s.city ?? "").toLowerCase().includes(city.toLowerCase()))
+      .filter((s) => !quarter || (s.neighbourhood ?? "").toLowerCase().includes(quarter.toLowerCase()))
+      .filter(
+        (s) =>
+          !needle ||
+          s.shop_name.toLowerCase().includes(needle) ||
+          (s.address ?? "").toLowerCase().includes(needle) ||
+          (s.neighbourhood ?? "").toLowerCase().includes(needle),
+      )
+      .map((s) => {
+        const rated = ratedById.get(s.id);
+        const establishment: Establishment = {
+          id: s.id,
+          name: s.shop_name,
+          kind: "hanout",
+          city: s.city ?? "",
+          district: s.neighbourhood || s.address || "",
+          neighbourhood: s.neighbourhood ?? null,
+          latitude: s.latitude,
+          longitude: s.longitude,
+          image: s.image ?? null,
+          rating: rated?.rating ?? 0,
+          reviews: rated?.reviews ?? 0,
+          tags: rated?.tags ?? [],
+          cashbackPct: 0,
+          distanceKm: 0,
+          promo: rated?.promo,
+          tone: "amber",
+        };
+        return { s, establishment };
+      });
+  }, [remote, city, quarter, q, ratedById]);
+
+  const mapShops: ShopMapItem[] = entries.map(({ s }) => ({
+    id: s.id,
+    name: s.shop_name,
+    category: s.category,
+    city: s.city,
+    address: s.address,
+    neighbourhood: s.neighbourhood,
+    image: s.image,
+    latitude: s.latitude,
+    longitude: s.longitude,
+  }));
 
   return (
     <div className="animate-fade-up space-y-3">
       <div className="pt-1">
-        <h1 className="text-[20px] font-extrabold leading-tight text-[#21152C]">Boutiques</h1>
+        <h1 className="text-[20px] font-extrabold leading-tight text-[#21152C]">Boutiques sur la carte</h1>
         <p className="text-[10.5px] text-[#81748A]">
-          Les boutiques les mieux évaluées apparaissent en premier.
+          Choisis ta ville et ton quartier pour découvrir les boutiques PAYZIK autour de toi.
         </p>
       </div>
+
       <div className="relative">
         <Search
           size={15}
@@ -944,49 +1014,145 @@ function ClientShops({
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher un commerce…"
+          placeholder="Rechercher un commerce ou une adresse…"
           className="h-11 w-full rounded-xl border border-[#E9DDF2] bg-white pl-9 pr-3 text-[13px] text-[#21152C] shadow-sm outline-none placeholder:text-[#A08BAE] focus:border-[#E91E83]"
         />
       </div>
 
-      <div className="scrollbar-thin -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
-        {SHOP_FILTERS.map((f) => (
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#81748A]">Ville</span>
+          <input
+            value={city}
+            onChange={(e) => { setCity(e.target.value); setQuarter(""); }}
+            list="payzik-map-cities"
+            placeholder="Toutes les villes"
+            className="mt-1 h-10 w-full rounded-xl border border-[#E9DDF2] bg-white px-3 text-[12px] outline-none focus:border-[#E91E83]"
+          />
+          <datalist id="payzik-map-cities">
+            {cities.map((c) => <option key={c} value={c} />)}
+          </datalist>
+        </label>
+        <label className="block">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#81748A]">Quartier</span>
+          <select
+            value={quarter}
+            onChange={(e) => setQuarter(e.target.value)}
+            className="mt-1 h-10 w-full rounded-xl border border-[#E9DDF2] bg-white px-3 text-[12px] outline-none focus:border-[#E91E83]"
+          >
+            <option value="">Tous les quartiers</option>
+            {quarters.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="flex items-center gap-2">
+        {(["map", "list"] as const).map((mode) => (
           <button
-            key={f.id}
-            onClick={() => setFilter(f.id)}
+            key={mode}
+            onClick={() => setView(mode)}
             className={cx(
-              "shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition",
-              filter === f.id
+              "flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2 text-[11.5px] font-bold transition",
+              view === mode
                 ? "border-transparent bg-[#E91E83] text-white"
                 : "border-[#E9DDF2] bg-white text-[#81748A]",
             )}
           >
-            {f.label}
+            {mode === "map" ? <MapPin size={13} /> : <Store size={13} />}
+            {mode === "map" ? "Carte" : "Liste"}
           </button>
         ))}
+        <button
+          onClick={() => setReload((n) => n + 1)}
+          aria-label="Actualiser les boutiques"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E9DDF2] bg-white text-[#8136A8] active:scale-95"
+        >
+          <RefreshCw size={14} />
+        </button>
       </div>
 
-      {ads[0] && <AdBanner ad={ads[0]} onClick={() => notify("Offre ajoutée à ton carnet")} />}
+      {loading && (
+        <Empty icon={<RefreshCw size={22} />} title="Chargement des boutiques…" hint="Connexion aux données PAYZIK." />
+      )}
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {list.map((e, i) => (
-          <ShopCard
-            key={e.id}
-            e={e}
-            index={i}
-            onPay={() => onPay(e)}
-            onCatalog={() => onCatalog(e.id)}
-            onRate={(value) => onRate(e, value)}
-          />
-        ))}
-      </div>
+      {!loading && error && (
+        <Pane className="space-y-2 p-3">
+          <p className="flex items-center gap-2 text-[11.5px] font-semibold text-[#DC2626]">
+            <AlertCircle size={15} /> Connexion impossible
+          </p>
+          <p className="text-[10.5px] text-[#81748A]">{error}</p>
+          <Btn variant="soft" onClick={() => setReload((n) => n + 1)}>Réessayer</Btn>
+        </Pane>
+      )}
 
-      {list.length === 0 && (
+      {!loading && !error && remote.length === 0 && (
+        <Empty
+          icon={<MapPin size={22} />}
+          title="Aucune boutique géolocalisée pour le moment"
+          hint="Les boutiques publiées avec une position apparaîtront ici."
+        />
+      )}
+
+      {!loading && !error && remote.length > 0 && entries.length === 0 && (
         <Empty
           icon={<Search size={22} />}
-          title="Aucun commerce trouvé"
-          hint="Essaie un autre nom ou un autre filtre."
+          title="Aucune boutique dans cette zone"
+          hint="Change de ville, de quartier ou de recherche."
         />
+      )}
+
+      {!loading && !error && entries.length > 0 && (
+        <>
+          <p className="text-[10.5px] font-semibold text-[#81748A]">
+            {entries.length} boutique{entries.length > 1 ? "s" : ""} disponible{entries.length > 1 ? "s" : ""}
+          </p>
+
+          {view === "map" ? (
+            <>
+              <ShopMap shops={mapShops} onOpen={onCatalog} />
+              <div className="space-y-2">
+                {entries.map(({ establishment }) => (
+                  <button
+                    key={establishment.id}
+                    onClick={() => onCatalog(establishment.id)}
+                    className="flex w-full items-center gap-3 rounded-xl border border-[#E9DDF2] bg-white p-2.5 text-left active:scale-[.995]"
+                  >
+                    {establishment.image ? (
+                      <img src={establishment.image} alt={establishment.name} className="h-10 w-10 rounded-lg object-cover" />
+                    ) : (
+                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#F1E5FA] text-[#8136A8]">
+                        <Store size={17} />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[12px] font-bold text-[#21152C]">{establishment.name}</span>
+                      <span className="block truncate text-[10px] text-[#81748A]">
+                        {[establishment.district, establishment.city].filter(Boolean).join(", ") || "Localisation non renseignée"}
+                      </span>
+                    </span>
+                    <span className="text-[10px] font-bold text-[#E91E83]">Voir</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              {ads[0] && <AdBanner ad={ads[0]} onClick={() => notify("Offre ajoutée à ton carnet")} />}
+              <div className="grid grid-cols-2 gap-2.5">
+                {entries.map(({ establishment }, i) => (
+                  <ShopCard
+                    key={establishment.id}
+                    e={establishment}
+                    index={i}
+                    onPay={() => onPay(establishment)}
+                    onCatalog={() => onCatalog(establishment.id)}
+                    onRate={(value) => onRate(establishment, value)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </>
       )}
     </div>
   );

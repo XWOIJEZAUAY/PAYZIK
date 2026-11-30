@@ -95,6 +95,9 @@ export interface Establishment {
   kind: EstablishmentKind;
   city: string;
   district: string;
+  neighbourhood?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   image?: string | null;
   rating: number;
   reviews: number;
