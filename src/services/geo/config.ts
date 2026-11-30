@@ -5,11 +5,11 @@
  */
 
 export const MAP_CONFIG = {
-  /** CARTO basemaps : tuiles OSM hébergées, attribution obligatoire, sans clé. */
-  tileUrl: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  subdomains: ["a", "b", "c", "d"],
+  /** Tuiles standard OpenStreetMap : sans clé, attribution obligatoire, usage interactif modéré. */
+  tileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  subdomains: [],
   attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
   maxZoom: 19,
   defaultCenter: [31.6295, -7.9811] as [number, number],
   defaultZoom: 12,
