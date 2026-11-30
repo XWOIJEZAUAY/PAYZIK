@@ -396,11 +396,7 @@ function MerchantHome({
               </div>
             ))}
           </div>
-        ) : (
-          <p className="mt-4 rounded-xl bg-white/70 px-3 py-2 text-[10.5px] text-[#81748A]">
-            Le graphique apparaîtra après vos premières ventes réelles.
-          </p>
-        )}
+        ) : null}
       </section>
 
       <section className="grid grid-cols-3 gap-2">
@@ -506,7 +502,7 @@ function MerchantHome({
         ) : (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
             <Receipt size={16} className="text-[#8136A8]" />
-            Les ventes réelles apparaîtront ici.
+            Aucune vente pour le moment.
           </div>
         )}
       </section>
