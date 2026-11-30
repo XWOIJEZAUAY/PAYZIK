@@ -32,10 +32,12 @@ import QRCode from "qrcode";
 import { useEffect, useMemo, useState } from "react";
 import {
   listPublicMapShops,
+  listPublicShops,
   listShops,
   payWithGeneralCard,
   type PayzikCard,
   type PublicMapShop,
+  type PublicShop,
 } from "../../services/backend/payzikCards";
 import { listClientOrders, requestCardPayment, type PrepOrder } from "../../services/backend/payzikOrders";
 import { useClientSpending, type SpendingSummary } from "../../services/backend/payzikSpending";
@@ -912,6 +914,7 @@ function ClientShops({
   const [quarter, setQuarter] = useState("");
   const [view, setView] = useState<"map" | "list">("map");
   const [remote, setRemote] = useState<PublicMapShop[]>([]);
+  const [allRemote, setAllRemote] = useState<PublicShop[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
@@ -921,47 +924,59 @@ function ClientShops({
     setLoading(true);
     setError("");
     void (async () => {
-      const res = await listPublicMapShops();
+      const [mapRes, allRes] = await Promise.all([listPublicMapShops(), listPublicShops()]);
       if (!alive) return;
-      if (res.ok) setRemote(res.data);
-      else setError(res.error);
+      if (mapRes.ok) setRemote(mapRes.data);
+      if (allRes.ok) setAllRemote(allRes.data);
+      else setError(allRes.error);
       setLoading(false);
     })();
     return () => { alive = false; };
   }, [reload]);
 
   const cities = useMemo(
-    () => Array.from(new Set(remote.map((s) => s.city?.trim()).filter(Boolean))).sort() as string[],
-    [remote],
+    () => Array.from(new Set(allRemote.map((s) => s.city?.trim()).filter(Boolean))).sort() as string[],
+    [allRemote],
   );
   const quarters = useMemo(
     () =>
       Array.from(
         new Set(
-          remote
+          allRemote
             .filter((s) => !city || (s.city ?? "").toLowerCase().includes(city.toLowerCase()))
             .map((s) => s.neighbourhood?.trim())
             .filter(Boolean),
         ),
       ).sort() as string[],
-    [remote, city],
+    [allRemote, city],
   );
 
   const ratedById = useMemo(() => new Map(shops.map((s) => [s.id, s])), [shops]);
 
-  const entries = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return remote
-      .filter((s) => !city || (s.city ?? "").toLowerCase().includes(city.toLowerCase()))
-      .filter((s) => !quarter || (s.neighbourhood ?? "").toLowerCase().includes(quarter.toLowerCase()))
-      .filter(
-        (s) =>
-          !needle ||
-          s.shop_name.toLowerCase().includes(needle) ||
-          (s.address ?? "").toLowerCase().includes(needle) ||
-          (s.neighbourhood ?? "").toLowerCase().includes(needle),
-      )
-      .map((s) => {
+  const matchesFilters = useMemo(
+    () =>
+      (s: {
+        shop_name: string;
+        city: string | null;
+        address: string | null;
+        neighbourhood: string | null;
+      }) => {
+        const needle = q.trim().toLowerCase();
+        return (
+          (!city || (s.city ?? "").toLowerCase().includes(city.toLowerCase())) &&
+          (!quarter || (s.neighbourhood ?? "").toLowerCase().includes(quarter.toLowerCase())) &&
+          (!needle ||
+            s.shop_name.toLowerCase().includes(needle) ||
+            (s.address ?? "").toLowerCase().includes(needle) ||
+            (s.neighbourhood ?? "").toLowerCase().includes(needle))
+        );
+      },
+    [city, quarter, q],
+  );
+
+  const entries = useMemo(
+    () =>
+      allRemote.filter(matchesFilters).map((s) => {
         const rated = ratedById.get(s.id);
         const establishment: Establishment = {
           id: s.id,
@@ -982,27 +997,32 @@ function ClientShops({
           tone: "amber",
         };
         return { s, establishment };
-      });
-  }, [remote, city, quarter, q, ratedById]);
+      }),
+    [allRemote, matchesFilters, ratedById],
+  );
 
-  const mapShops: ShopMapItem[] = entries.map(({ s }) => ({
-    id: s.id,
-    name: s.shop_name,
-    category: s.category,
-    city: s.city,
-    address: s.address,
-    neighbourhood: s.neighbourhood,
-    image: s.image,
-    latitude: s.latitude,
-    longitude: s.longitude,
-  }));
+  const mapShops: ShopMapItem[] = useMemo(
+    () =>
+      remote.filter(matchesFilters).map((s) => ({
+        id: s.id,
+        name: s.shop_name,
+        category: s.category,
+        city: s.city,
+        address: s.address,
+        neighbourhood: s.neighbourhood,
+        image: s.image,
+        latitude: s.latitude,
+        longitude: s.longitude,
+      })),
+    [remote, matchesFilters],
+  );
 
   return (
     <div className="animate-fade-up space-y-3">
       <div className="pt-1">
-        <h1 className="text-[20px] font-extrabold leading-tight text-[#21152C]">Boutiques sur la carte</h1>
+        <h1 className="text-[20px] font-extrabold leading-tight text-[#21152C]">Toutes les boutiques PAYZIK</h1>
         <p className="text-[10.5px] text-[#81748A]">
-          Choisis ta ville et ton quartier pour découvrir les boutiques PAYZIK autour de toi.
+          Toutes les boutiques publiées sont ici. Filtre par ville ou quartier ; la carte affiche celles qui sont géolocalisées.
         </p>
       </div>
 
@@ -1085,11 +1105,11 @@ function ClientShops({
         </Pane>
       )}
 
-      {!loading && !error && remote.length === 0 && (
+      {!loading && !error && allRemote.length === 0 && (
         <Empty
-          icon={<MapPin size={22} />}
-          title="Aucune boutique géolocalisée pour le moment"
-          hint="Les boutiques publiées avec une position apparaîtront ici."
+          icon={<Store size={22} />}
+          title="Aucune boutique publiée pour le moment"
+          hint="Les boutiques publiées apparaîtront ici, même sans position sur la carte."
         />
       )}
 
@@ -1109,7 +1129,15 @@ function ClientShops({
 
           {view === "map" ? (
             <>
-              <ShopMap shops={mapShops} onOpen={onCatalog} />
+              {mapShops.length > 0 ? (
+                <ShopMap shops={mapShops} onOpen={onCatalog} />
+              ) : (
+                <Empty
+                  icon={<MapPin size={22} />}
+                  title="Aucune boutique géolocalisée dans cette zone"
+                  hint="Les autres boutiques publiées restent visibles dans la liste ci-dessous."
+                />
+              )}
               <div className="space-y-2">
                 {entries.map(({ establishment }) => (
                   <button

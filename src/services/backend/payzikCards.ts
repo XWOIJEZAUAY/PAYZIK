@@ -99,6 +99,26 @@ export async function listPublicMapShops(
   return { ok: true, data: (data ?? []) as PublicMapShop[] };
 }
 
+/** Champs publics de TOUTES les boutiques publiées, y compris sans coordonnées. */
+export type PublicShop = Omit<PublicMapShop, "latitude" | "longitude"> & {
+  latitude: number | null;
+  longitude: number | null;
+};
+
+export async function listPublicShops(
+  city?: string | null,
+  neighbourhood?: string | null,
+): Promise<Result<PublicShop[]>> {
+  const sb = await client();
+  if (!sb) return { ok: false, error: "Supabase non configuré" };
+  const { data, error } = await sb.rpc("payzik_public_shops", {
+    p_city: city?.trim() || null,
+    p_neighbourhood: neighbourhood?.trim() || null,
+  });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, data: (data ?? []) as PublicShop[] };
+}
+
 export type ShopDetails = {
   city?: string | null;
   address?: string | null;
