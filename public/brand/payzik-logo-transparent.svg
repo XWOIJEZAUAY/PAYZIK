@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 110" width="420" height="110" role="img" aria-label="PAYZIK">
+  <title>PAYZIK</title>
+  <text x="0" y="92" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="96" fill="#21152C" letter-spacing="-2">PAY</text>
+  <g transform="translate(218,6) scale(4.2)">
+    <path d="M13.5 2 L5 13.5 h5.5 L9.5 22 L19 10.5 h-5.5 z" fill="#8136A8"/>
+  </g>
+  <text x="305" y="92" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="96" fill="#21152C" letter-spacing="-2">IK</text>
+</svg>
