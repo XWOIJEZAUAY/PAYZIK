@@ -150,7 +150,7 @@ export function MerchantRecharges({ notify }: { notify: (m: string) => void }) {
                   {c?.name ?? "Carte"} · {c?.code ?? r.card_id}
                 </p>
                 <p className="text-[10.5px] text-[#81748A]">
-                  Client {r.client_id.slice(0, 8)}… · {new Date(r.created_at).toLocaleString("fr-FR")}
+                  {new Date(r.created_at).toLocaleDateString("fr-FR")}
                 </p>
                 <p className="mt-1 font-mono text-[16px] font-bold text-[#E91E83]">
                   {fmtDh(r.amount)}

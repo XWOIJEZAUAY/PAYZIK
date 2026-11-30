@@ -84,6 +84,7 @@ export function PayzikMobile({
               tab={merchantTab}
               setTab={setMerchantTab}
               onProfile={() => setSettingsOpen(true)}
+              onLogout={onLogout}
               notify={notify}
               user={user}
               shopRevision={shopRevision}

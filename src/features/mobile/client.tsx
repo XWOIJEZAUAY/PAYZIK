@@ -1021,9 +1021,6 @@ function ClientShops({
     <div className="animate-fade-up space-y-3">
       <div className="pt-1">
         <h1 className="text-[20px] font-extrabold leading-tight text-[#21152C]">Toutes les boutiques PAYZIK</h1>
-        <p className="text-[10.5px] text-[#81748A]">
-          Toutes les boutiques publiées sont ici. Filtre par ville ou quartier ; la carte affiche celles qui sont géolocalisées.
-        </p>
       </div>
 
       <div className="relative">
@@ -1372,7 +1369,7 @@ function HistorySheet({
                   {shops.find((s) => s.id === o.shop_id)?.name ?? "Commande"}
                 </p>
                 <p className="truncate text-[10px] text-[#81748A]">
-                  {o.items.length} article(s) · {fmtDateSimple(date)} · {o.status}
+                  {fmtDateSimple(date)}
                 </p>
               </div>
               <p className="shrink-0 font-mono text-[12px] font-bold text-[#21152C]">

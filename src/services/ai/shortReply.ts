@@ -10,10 +10,10 @@ export async function shortReply(fallback: string, context: string): Promise<str
     const text = await Promise.race([
       askGeminiShort(
         `Tu es un assistant PAYZIK chaleureux et très bref. ` +
-          `Réponse à garder : ${fallback}\n` +
+          `Reformule ce message en gardant exactement le même sens, la même langue et le même résultat : ${fallback}\n` +
           `Contexte réel : ${context}\n` +
-          `Si c'est une salutation ou une conversation normale, réponds naturellement et chaleureusement. ` +
-          `Ne dis JAMAIS « produit non trouvé », « aucun produit » ou « introuvable ». ` +
+          `Ne transforme jamais un refus, une absence de produit ou une information manquante en salutation ou en question générique. ` +
+          `N'ajoute aucun produit, montant ou promesse. ` +
           `Réponds en une seule phrase de 14 mots maximum, sans explication ni introduction.`,
       ),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_WAIT_MS)),

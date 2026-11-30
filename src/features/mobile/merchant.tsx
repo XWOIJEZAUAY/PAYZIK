@@ -9,7 +9,6 @@ import {
   Check,
   ChevronRight,
   ClipboardList,
-  Clock3,
   CreditCard,
   Home,
   ImagePlus,
@@ -42,7 +41,7 @@ import {
 import QRCode from "qrcode";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { daysSince, fmtDh } from "../../lib/format";
-import { aiLangLabel, getAiLang, setAiLang, type AiLang } from "../../lib/aiLang";
+import { getAiLang, setAiLang, type AiLang } from "../../lib/aiLang";
 import { PIN_THRESHOLD } from "../../lib/wallet";
 import { resizeImageFile, searchProductImage } from "../../services/imageSearch";
 import {
@@ -171,6 +170,7 @@ export function MerchantSpace({
   tab,
   setTab,
   onProfile,
+  onLogout,
   notify,
   user,
   shopRevision = 0,
@@ -181,6 +181,7 @@ export function MerchantSpace({
   tab: MerchantTab;
   setTab: (t: MerchantTab) => void;
   onProfile: () => void;
+  onLogout: () => void;
   notify: (m: string) => void;
   user?: Profile;
   shopRevision?: number;
@@ -243,8 +244,6 @@ export function MerchantSpace({
         {tab === "home" && (
           <MerchantHome
             store={store}
-            shopName={storeName}
-            shopCity={shopCity}
             shopIds={shopIds}
             setTab={setTab}
             onNotifications={onOpenNotifications}
@@ -255,16 +254,10 @@ export function MerchantSpace({
             store={store}
             notify={notify}
             merchantName={storeName}
-            shopName={shopName}
             shopIds={shopIds}
-            shopBadge={
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-[#8136A8] to-[#E91E83] text-white font-bold text-[10px]">
-                {shopName.split(" ")[0]?.[0] ?? "M"}
-              </div>
-            }
           />
         )}
-        {tab === "clients" && <MerchantClients store={store} notify={notify} setTab={setTab} />}
+        {tab === "clients" && <MerchantClients store={store} notify={notify} />}
         {tab === "kridi" && <MerchantKridi store={store} notify={notify} />}
         {tab === "stock" && <MerchantStock store={store} notify={notify} />}
         {tab === "cartes" && <MerchantCards store={store} notify={notify} />}
@@ -279,7 +272,7 @@ export function MerchantSpace({
             image={shopImage ?? user?.image ?? null}
             user={user}
             onProfile={onProfile}
-            setTab={setTab}
+            onLogout={onLogout}
           />
         )}
       </main>
@@ -299,15 +292,11 @@ export function MerchantSpace({
 
 function MerchantHome({
   store,
-  shopName,
-  shopCity,
   shopIds,
   setTab,
   onNotifications,
 }: {
   store: StoreType;
-  shopName: string;
-  shopCity: string;
   shopIds: string[];
   setTab: (t: MerchantTab) => void;
   onNotifications: () => void;
@@ -345,15 +334,15 @@ function MerchantHome({
     ...orders.slice(0, 3).map((o) => ({
       id: `order-${o.id}`,
       label: "Nouvelle commande",
-      sub: `${o.items.length} article(s) · ${o.status}`,
+      sub: "À préparer",
       amount: 0,
       date: o.created_at,
       icon: ShoppingCart,
     })),
     ...todaySales.slice(0, 3).map((s) => ({
       id: `sale-${s.id}`,
-      label: s.method === "kridi" ? "Nouveau crédit" : "Nouveau paiement",
-      sub: `#${s.ticketNo} · ${s.clientName ?? s.method}`,
+      label: s.method === "kridi" ? "Crédit enregistré" : "Paiement reçu",
+      sub: s.clientName ?? "Vente",
       amount: s.totalDh,
       date: s.date,
       icon: s.method === "kridi" ? BookOpen : BadgeCheck,
@@ -362,12 +351,12 @@ function MerchantHome({
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 4);
 
-  const sections: { id: MerchantTab; label: string; sub: string; icon: typeof Wallet; tone: string }[] = [
-    { id: "bilan", label: "Bilan", sub: "Statistiques", icon: TrendingUp, tone: "bg-[#FCEAF4] text-[#E91E83]" },
-    { id: "cartes", label: "Cartes", sub: "Cartes PAYZIK", icon: CreditCard, tone: "bg-[#FCEAF4] text-[#E91E83]" },
-    { id: "recharges", label: "Demandes", sub: "Recharges", icon: Wallet, tone: "bg-[#F1E5FA] text-[#8136A8]" },
-    { id: "promos", label: "Promos", sub: "Offres actives", icon: Zap, tone: "bg-[#FCEAF4] text-[#F43F9E]" },
-    { id: "orders", label: "Commandes", sub: "À préparer", icon: ClipboardList, tone: "bg-[#F1E5FA] text-[#51206F]" },
+  const sections: { id: MerchantTab; label: string; icon: typeof Wallet; tone: string }[] = [
+    { id: "bilan", label: "Bilan", icon: TrendingUp, tone: "bg-[#FCEAF4] text-[#E91E83]" },
+    { id: "cartes", label: "Cartes", icon: CreditCard, tone: "bg-[#FCEAF4] text-[#E91E83]" },
+    { id: "recharges", label: "Demandes", icon: Wallet, tone: "bg-[#F1E5FA] text-[#8136A8]" },
+    { id: "promos", label: "Promos", icon: Zap, tone: "bg-[#FCEAF4] text-[#F43F9E]" },
+    { id: "orders", label: "Commandes", icon: ClipboardList, tone: "bg-[#F1E5FA] text-[#51206F]" },
   ];
 
   return (
@@ -445,8 +434,7 @@ function MerchantHome({
               <s.icon size={17} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[11.5px] font-bold text-[#21152C]">{s.label}</span>
-              <span className="block truncate text-[9.5px] text-[#81748A]">{s.sub}</span>
+              <span className="block truncate text-[12px] font-bold text-[#21152C]">{s.label}</span>
             </span>
             <ChevronRight size={14} className="shrink-0 text-[#A08BAE]" />
           </button>
@@ -473,9 +461,7 @@ function MerchantHome({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[11.5px] font-bold text-[#21152C]">{e.label}</p>
-                  <p className="truncate text-[9.5px] text-[#81748A]">
-                    {e.sub} · {new Date(e.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
-                  </p>
+                  <p className="truncate text-[9.5px] text-[#81748A]">{e.sub}</p>
                 </div>
                 {e.amount > 0 && (
                   <span className="shrink-0 font-mono text-[11px] font-bold text-[#059669]">
@@ -532,9 +518,6 @@ function MerchantHome({
       >
         <ScanLine size={17} /> Ouvrir la caisse
       </button>
-      <p className="text-center text-[9.5px] text-[#81748A]">
-        {shopName}{shopCity ? ` · ${shopCity}` : ""}
-      </p>
     </div>
   );
 }
@@ -546,11 +529,9 @@ function MerchantHome({
 function MerchantClients({
   store,
   notify,
-  setTab,
 }: {
   store: StoreType;
   notify: (m: string) => void;
-  setTab: (t: MerchantTab) => void;
 }) {
   const [view, setView] = useState<"clients" | "kridi">("clients");
   const [query, setQuery] = useState("");
@@ -659,13 +640,6 @@ function MerchantClients({
         </>
       )}
 
-      <button
-        onClick={() => setTab("home")}
-        className="w-full rounded-xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8]"
-      >
-        Retour à l'accueil
-      </button>
-
       <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Nouveau client">
         <label className="block">
           <span className="text-[10.5px] font-semibold text-[#81748A]">Nom du client</span>
@@ -717,22 +691,15 @@ function MerchantProfile({
   image,
   user,
   onProfile,
-  setTab,
+  onLogout,
 }: {
   name: string;
   city: string;
   image?: string | null;
   user?: Profile;
   onProfile: () => void;
-  setTab: (t: MerchantTab) => void;
+  onLogout: () => void;
 }) {
-  const menu: { label: string; sub: string; icon: typeof Wallet; internal?: MerchantTab }[] = [
-    { label: "Informations boutique", sub: "Nom, photo, ville", icon: Store },
-    { label: "Horaires d'ouverture", sub: "Voir les paramètres", icon: Clock3 },
-    { label: "Promotions", sub: "Offres de la boutique", icon: Zap, internal: "promos" },
-    { label: "Paramètres", sub: "Compte et sécurité", icon: BadgeCheck },
-    { label: "Aide et support", sub: "Contacter PAYZIK", icon: MessageCircle },
-  ];
   return (
     <div className="animate-fade-up space-y-3 pb-2">
       <h1 className="text-[19px] font-extrabold text-[#21152C]">Mon Profil</h1>
@@ -748,42 +715,19 @@ function MerchantProfile({
         {user?.email && <p className="mt-2 truncate text-[10px] text-[#81748A]">{user.email}</p>}
       </section>
 
-      <section className="overflow-hidden rounded-[20px] bg-white shadow-sm">
-        {menu.map((m) => (
-          <button
-            key={m.label}
-            onClick={() => (m.internal ? setTab(m.internal) : onProfile())}
-            className="flex w-full items-center gap-3 border-b border-[#F7F1FB] px-4 py-3 text-left last:border-0 active:bg-[#FDF9FE]"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FCEAF4] text-[#E91E83]">
-              <m.icon size={16} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[11.5px] font-bold text-[#21152C]">{m.label}</span>
-              <span className="block truncate text-[9.5px] text-[#81748A]">{m.sub}</span>
-            </span>
-            <ChevronRight size={15} className="shrink-0 text-[#A08BAE]" />
-          </button>
-        ))}
-      </section>
-
-      <section className="grid grid-cols-2 gap-2">
-        <button
-          onClick={() => setTab("bilan")}
-          className="rounded-xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8]"
-        >
-          Voir le bilan
-        </button>
-        <button
-          onClick={() => setTab("orders")}
-          className="rounded-xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8]"
-        >
-          Commandes
-        </button>
-      </section>
-
       <button
         onClick={onProfile}
+        className="flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3.5 text-left shadow-sm active:bg-[#FDF9FE]"
+      >
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FCEAF4] text-[#E91E83]">
+          <Store size={16} />
+        </span>
+        <span className="min-w-0 flex-1 text-[12px] font-bold text-[#21152C]">Paramètres du compte</span>
+        <ChevronRight size={15} className="shrink-0 text-[#A08BAE]" />
+      </button>
+
+      <button
+        onClick={onLogout}
         className="w-full rounded-2xl border border-[#E91E83] bg-white py-3 text-[12px] font-bold text-[#E91E83] active:bg-[#FCEAF4]"
       >
         Se déconnecter
@@ -809,18 +753,9 @@ function MerchantHeader({
     <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#E91E83] via-[#D41874] to-[#51206F] px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-white">
       <span className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-white/10" />
       <div className="relative flex items-center gap-2.5">
-        <button
-          onClick={onNotifications}
-          aria-label="Notifications"
-          className="relative shrink-0 rounded-2xl ring-2 ring-white/60 active:scale-95"
-        >
+        <div className="shrink-0 rounded-2xl ring-2 ring-white/60">
           <Avatar name={name} image={image} square />
-          {notificationCount > 0 && (
-            <span className="absolute -bottom-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
-              {Math.min(notificationCount, 99)}
-            </span>
-          )}
-        </button>
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/75">PAYZIK Business</p>
           <p className="truncate text-[15px] font-bold leading-tight">{name}</p>
@@ -855,15 +790,11 @@ function Caisse({
   store,
   notify,
   merchantName,
-  shopBadge,
-  shopName,
   shopIds,
 }: {
   store: StoreType;
   notify: (m: string) => void;
   merchantName?: string;
-  shopBadge?: React.ReactNode;
-  shopName?: string;
   shopIds: string[];
 }) {
   const [msgs, setMsgs] = useState<VoiceMsg[]>([]);
@@ -1222,15 +1153,6 @@ function Caisse({
           </button>
         </div>
       )}
-      {/* ---------------- en-tête boutique ---------------- */}
-      {shopBadge && (
-        <div className="p-3 border-b border-[#E9DDF2] bg-white">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[#21152C]">{shopName ?? "Ma boutique"}</span>
-            {shopBadge}
-          </div>
-        </div>
-      )}
       {/* ---------------- fil de discussion (style AgentChat) ---------------- */}
       <div ref={threadRef} className="scrollbar-thin min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
 
@@ -1244,27 +1166,7 @@ function Caisse({
               </span>
             </div>
             <p className="mt-5 max-w-[270px] text-[14px] font-bold leading-snug text-[#21152C]">
-              Bonjour ! Dites-moi ce que vous souhaitez ajouter au panier.
-            </p>
-            <p className="mt-1 text-[10.5px] text-[#81748A]">
-              Par voix, par texte ou en scannant vos produits.
-            </p>
-            <div className="mt-5 grid w-full max-w-[300px] grid-cols-2 gap-2">
-              <button
-                onClick={toggleLive}
-                className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#E91E83] to-[#F43F9E] text-[11.5px] font-bold text-white shadow-sm active:scale-95"
-              >
-                <Mic size={16} /> Parler
-              </button>
-              <button
-                onClick={() => setProductScanOpen(true)}
-                className="flex h-12 items-center justify-center gap-1.5 rounded-2xl border border-[#E9DDF2] bg-white text-[11.5px] font-bold text-[#8136A8] shadow-sm active:scale-95"
-              >
-                <ScanBarcode size={16} /> Scanner les produits
-              </button>
-            </div>
-            <p className="mt-4 text-[9.5px] text-[#81748A]">
-              Langue : {aiLangLabel(lang)}
+              Bonjour ! Ajoutez vos produits à la caisse.
             </p>
           </div>
         )}
@@ -1523,7 +1425,7 @@ function Caisse({
       <TicketSheet
         open={ticketOpen}
         store={store}
-        merchantName={merchantName ?? shopName ?? "Ma boutique"}
+        merchantName={merchantName ?? "Ma boutique"}
         ticketNo={store.ticketNo}
         onPay={(method, clientId) => {
           setPendingPay({ method, clientId });
@@ -2201,9 +2103,6 @@ function MerchantStock({
       <div className="flex items-start justify-between">
         <div>
           <h2 className="text-[15px] font-bold text-[#21152C]">Catalogue de référence</h2>
-          <p className="text-[10.5px] text-[#81748A]">
-            {store.products.length} produits · utilisé par la caisse vocale
-          </p>
         </div>
         <span className="flex items-center gap-1 text-[11px] font-semibold text-[#DC2626]">
           <AlertTriangle size={13} /> {alerts} alertes

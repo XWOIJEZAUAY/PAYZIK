@@ -146,7 +146,6 @@ export function MerchantOrders({ notify }: { notify: (m: string) => void }) {
         </span>
         <div>
           <h2 className="text-[14px] font-bold text-[#21152C]">Commandes à préparer</h2>
-          <p className="text-[11px] text-[#81748A]">Du côté client.</p>
         </div>
       </div>
 
