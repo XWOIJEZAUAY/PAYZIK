@@ -554,7 +554,7 @@ function ClientHome({
             className="flex w-full items-center gap-2 rounded-2xl border border-dashed border-[#E9DDF2] bg-white px-3 py-3 text-left text-[11px] text-[#81748A]"
           >
             <Gift size={16} className="text-[#E91E83]" />
-            Les cartes de fidélité des boutiques du réseau apparaîtront ici.
+            Aucune carte de fidélité pour le moment.
           </button>
         )}
       </section>
@@ -1055,7 +1055,7 @@ function ClientShops({
         <Empty
           icon={<Store size={22} />}
           title="Aucune boutique publiée pour le moment"
-          hint="Les boutiques publiées apparaîtront ici, même sans position sur la carte."
+          hint="Aucune boutique publiée pour le moment."
         />
       )}
 
@@ -1338,7 +1338,7 @@ function HistorySheet({
           <Empty
             icon={<ReceiptText size={22} />}
             title="Aucune opération"
-            hint="Vos paiements et commandes réels apparaîtront ici."
+            hint="Aucune activité pour le moment."
           />
         )}
       </div>

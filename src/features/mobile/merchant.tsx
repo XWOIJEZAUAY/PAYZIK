@@ -1979,7 +1979,7 @@ function MerchantKridi({
         <Empty
           icon={<BookOpen size={22} />}
           title="Aucune créance"
-          hint="Les achats à crédit apparaîtront ici."
+          hint="Aucun crédit pour le moment."
         />
       )}
 

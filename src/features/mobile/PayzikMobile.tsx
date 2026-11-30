@@ -159,7 +159,7 @@ function NotificationsSheet({
           </span>
           <p className="text-[12px] font-bold text-[#21152C]">Aucune notification</p>
           <p className="text-[10.5px] text-[#81748A]">
-            Les paiements, crédits et commandes apparaîtront ici.
+            Aucune notification pour le moment.
           </p>
         </div>
       ) : (
