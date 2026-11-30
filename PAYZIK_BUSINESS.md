@@ -1,4 +1,4 @@
-# PAYZIK — Dossier complet pour business plan / business model / rapport
+# Présentation de l'application Mobile PAYZIK
 
 ## 1. Identité du produit
 
