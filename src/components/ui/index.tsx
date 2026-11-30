@@ -190,7 +190,7 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "bg-[#E91E83] text-white font-bold hover:bg-[#C2185B] shadow-sm active:scale-[.98]",
+      "bg-[#D91A73] text-white font-bold hover:bg-[#B0155C] shadow-sm active:scale-[.98]",
     accent:
       "bg-[#E91E83] text-white font-bold hover:bg-[#C2185B] shadow-sm active:scale-[.97]",
     dark: "bg-[#21152C] text-white hover:bg-[#160C1D] active:scale-[.98]",

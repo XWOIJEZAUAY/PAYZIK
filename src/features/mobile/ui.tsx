@@ -89,7 +89,7 @@ export function Btn({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant }) {
   const variants: Record<BtnVariant, string> = {
     // Principal : rose plein, texte blanc.
-    primary: "bg-[#E91E83] text-white active:bg-[#C2185B] shadow-sm",
+    primary: "bg-[#D91A73] text-white active:bg-[#B0155C] shadow-sm",
     // Secondaire : fond blanc, bordure douce, texte violet.
     secondary: "bg-white text-[#51206F] border border-[#E9DDF2] active:bg-[#F7F1FB]",
     // Tertiaire : lien texte rose.
@@ -105,7 +105,7 @@ export function Btn({
   return (
     <button
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 disabled:text-[#81748A]",
+        "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50",
         variants[variant],
         className,
       )}

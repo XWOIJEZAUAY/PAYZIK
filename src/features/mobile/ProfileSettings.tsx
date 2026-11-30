@@ -219,7 +219,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
               <button
                 onClick={() => void save(true)}
                 disabled={busy || !hasValidLocation(shopLocation)}
-                className="flex h-10 w-full items-center justify-center rounded-xl bg-[#E91E83] text-[12px] font-bold text-white disabled:opacity-40"
+                className="flex h-10 w-full items-center justify-center rounded-xl bg-[#D91A73] text-[12px] font-bold text-white disabled:opacity-40"
               >
                 Publier la boutique
               </button>

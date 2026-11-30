@@ -837,7 +837,7 @@ function ClientCard({
       <div className="grid grid-cols-2 gap-2">
         <button
           onClick={onQr}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E91E83] bg-[#F1E5FA] text-[11px] font-bold text-[#E91E83]"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E9DDF2] bg-white text-[11px] font-bold text-[#51206F]"
         >
           <QrCode size={14} /> Afficher mon QR
         </button>
