@@ -190,14 +190,14 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "bg-orange text-night font-bold hover:bg-orange-deep shadow-glow active:scale-[.98]",
+      "bg-[#E91E83] text-white font-bold hover:bg-[#C2185B] shadow-sm active:scale-[.98]",
     accent:
-      "bg-orange text-night font-bold hover:bg-orange-glow shadow-glow active:scale-[.97]",
-    dark: "bg-navy-deep text-white hover:bg-navy active:scale-[.98]",
+      "bg-[#E91E83] text-white font-bold hover:bg-[#C2185B] shadow-sm active:scale-[.97]",
+    dark: "bg-[#21152C] text-white hover:bg-[#160C1D] active:scale-[.98]",
     amber:
-      "bg-gold text-night font-bold hover:bg-gold/80 shadow-glow active:scale-[.98]",
+      "bg-[#F59E0B] text-white font-bold hover:bg-[#D97706] shadow-sm active:scale-[.98]",
     secondary:
-      "bg-white text-navy border border-navy/15 hover:bg-orange/10 hover:text-orange-deep hover:border-orange/40 active:scale-[.98]",
+      "bg-white text-[#51206F] border border-[#E9DDF2] hover:bg-[#F7F1FB] hover:text-[#E91E83] hover:border-[#E91E83]/40 active:scale-[.98]",
     ghost: "text-navy/70 hover:bg-orange/10 hover:text-orange-deep",
     danger: "text-rose-600 hover:bg-rose-50",
   };

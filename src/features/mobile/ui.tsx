@@ -71,7 +71,15 @@ export function Pane({
   );
 }
 
-type BtnVariant = "primary" | "green" | "dark" | "soft" | "ghost" | "danger";
+type BtnVariant =
+  | "primary"
+  | "secondary"
+  | "tertiary"
+  | "green"
+  | "dark"
+  | "soft"
+  | "ghost"
+  | "danger";
 
 export function Btn({
   variant = "primary",
@@ -80,17 +88,24 @@ export function Btn({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant }) {
   const variants: Record<BtnVariant, string> = {
+    // Principal : rose plein, texte blanc.
     primary: "bg-[#E91E83] text-white active:bg-[#C2185B] shadow-sm",
+    // Secondaire : fond blanc, bordure douce, texte violet.
+    secondary: "bg-white text-[#51206F] border border-[#E9DDF2] active:bg-[#F7F1FB]",
+    // Tertiaire : lien texte rose.
+    tertiary: "text-[#E91E83] active:bg-[#FCEAF4]",
+    // Alias conservés pour compatibilité.
+    soft: "bg-white text-[#51206F] border border-[#E9DDF2] active:bg-[#F7F1FB]",
+    ghost: "text-[#81748A] active:bg-[#F7F1FB]",
+    // Sémantique (succès / erreur).
     green: "bg-[#059669] text-white active:bg-[#047857] shadow-sm",
     dark: "bg-[#21152C] text-white active:bg-[#160C1D] shadow-sm",
-    soft: "bg-[#F1E5FA] text-[#E91E83] active:bg-[#E9DDF2]",
-    ghost: "text-[#81748A] active:bg-[#F7F1FB]",
     danger: "bg-[#DC2626] text-white active:bg-[#B91C1C] shadow-sm",
   };
   return (
     <button
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 disabled:text-[#81748A]",
         variants[variant],
         className,
       )}
