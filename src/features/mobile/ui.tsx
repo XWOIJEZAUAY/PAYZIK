@@ -132,7 +132,7 @@ export function IconBtn({
       onClick={onClick}
       aria-label={label}
       className={cx(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E9DDF2] bg-white text-[#21152C] shadow-sm transition active:scale-95",
+        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E9DDF2] bg-white text-[#21152C] shadow-sm transition active:scale-95",
         className,
       )}
     >
@@ -246,7 +246,7 @@ export function TabBar<T extends string>({
             <button
               key={it.id}
               onClick={() => onChange(it.id)}
-              className="relative flex flex-col items-center gap-1 py-2.5 transition active:scale-95"
+              className="relative flex min-h-[44px] flex-col items-center justify-center gap-1 py-2.5 transition active:scale-95"
             >
               {active && (
                 <span className="absolute -top-px h-0.5 w-8 rounded-full bg-[#E91E83]" />

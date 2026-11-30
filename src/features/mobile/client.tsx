@@ -28,7 +28,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import QRCode from "qrcode";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   listPublicMapShops,
@@ -45,7 +45,7 @@ import { listActiveOffers, type ShopOffer } from "../../services/backend/payzikO
 import { listPartnerAds, type PartnerAd } from "../../services/backend/payzikPartnerAds";
 import type { Ad } from "../../types";
 import { fmtDh } from "../../lib/format";
-import { cardQrPayload } from "../../lib/wallet";
+
 import { getSupabaseClient, type Profile } from "../../services/auth";
 import type { Establishment } from "../../types";
 import { useShopRatings } from "../../state/shopRatings";
@@ -256,8 +256,6 @@ export function ClientSpace({
         {tab === "home" && (
           <ClientHome
             card={card}
-            name={name}
-            userId={user.id}
             onScan={() => setScan(true)}
             onRecharge={() => setTab("card")}
             onCard={() => setTab("card")}
@@ -385,8 +383,7 @@ function ClientHeader({
       <div className="relative flex items-center gap-2.5">
         <div className="min-w-0 flex-1">
           <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/70">PAYZIK</p>
-          <p className="mt-0.5 truncate text-[17px] font-bold leading-tight">Bonjour, {first} 👋</p>
-          <p className="text-[10.5px] text-white/70">Votre vie, vos paiements</p>
+          <p className="mt-0.5 truncate text-[17px] font-bold leading-tight">Bonjour, {first}</p>
         </div>
         <button
           onClick={onBell}
@@ -395,7 +392,7 @@ function ClientHeader({
         >
           <Bell size={18} />
           {(notificationCount > 0 || offersCount > 0) && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E91E83] px-1 text-[9px] font-bold text-white ring-2 ring-white">
               {notificationCount > 0 ? Math.min(notificationCount, 99) : ""}
             </span>
           )}
@@ -406,11 +403,6 @@ function ClientHeader({
           className="relative rounded-full ring-2 ring-white/60 active:scale-95"
         >
           <Avatar name={name} image={image} size={38} />
-          {notificationCount > 0 && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
-              {Math.min(notificationCount, 99)}
-            </span>
-          )}
         </button>
       </div>
     </header>
@@ -423,8 +415,6 @@ function ClientHeader({
 
 function ClientHome({
   card,
-  name,
-  userId,
   onScan,
   onRecharge,
   onCard,
@@ -442,8 +432,6 @@ function ClientHome({
   onHidePartnerAd,
 }: {
   card: PayzikCard | null;
-  name: string;
-  userId: string;
   onScan: () => void;
   onRecharge: () => void;
   onCard: () => void;
@@ -478,9 +466,7 @@ function ClientHome({
               {card?.code ?? "Carte PAYZIK"} <ChevronRight size={12} />
             </button>
           </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E91E83] to-[#8136A8] text-white shadow-sm">
-            <Wallet size={19} />
-          </span>
+
         </div>
 
         <div className="mt-2 flex items-end gap-2">
@@ -495,7 +481,7 @@ function ClientHome({
             {hidden ? <EyeOff size={15} /> : <Eye size={15} />}
           </button>
         </div>
-        <p className="mt-1 text-[10.5px] text-[#81748A]">Solde disponible sur votre carte</p>
+        <p className="mt-1 text-[10.5px] text-[#81748A]">Solde disponible</p>
 
         <div className="mt-3 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FCEAF4] to-[#F1E5FA] p-3">
           <button
@@ -509,20 +495,12 @@ function ClientHome({
               {card?.code ?? "—"}
             </span>
           </button>
-          <button
-            onClick={onQr}
-            className="hidden shrink-0 active:scale-95 min-[360px]:block"
-            aria-label="Afficher mon QR"
-          >
-            <MiniQr payload={card ? cardQrPayload({ ...card, ownerId: userId, ownerName: name }) : ""} />
-          </button>
+
           <div className="min-w-0 flex-1">
             <Btn variant="soft" className="w-full !text-[11px]" onClick={onQr}>
               <QrCode size={14} /> Voir mon QR
             </Btn>
-            <p className="mt-1 truncate text-[9.5px] leading-tight text-[#81748A]">
-              Présentez-le en caisse
-            </p>
+
           </div>
         </div>
 
@@ -539,9 +517,10 @@ function ClientHome({
       </section>
 
       {/* Trois actions rapides */}
-      <section className="grid grid-cols-3 gap-2">
+      <section className="grid grid-cols-4 gap-2">
         <Quick icon={ScanLine} label="Payer" onClick={onScan} />
         <Quick icon={ArrowDownToLine} label="Recevoir" onClick={onQr} />
+        <Quick icon={Wallet} label="Recharger" onClick={onRecharge} />
         <Quick icon={Store} label="Boutiques" onClick={onShops} />
       </section>
 
@@ -589,8 +568,7 @@ function ClientHome({
           <ShoppingBag size={22} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-bold text-[#21152C]">Découvrez nos offres spéciales !</span>
-          <span className="mt-0.5 block text-[10.5px] text-[#81748A]">Les promotions des boutiques partenaires</span>
+          <span className="block text-[13px] font-bold text-[#21152C]">Offres des boutiques</span>
         </span>
         <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#E91E83] px-3 py-2 text-[10px] font-bold text-white">
           Voir les offres <ArrowRight size={11} />
@@ -622,7 +600,7 @@ function ClientHome({
 
       {/* Boutiques */}
       <section className="space-y-2">
-        <SectionHead title="Boutiques" action="Tout voir" onAction={onShops} />
+        <SectionHead title="Boutiques" action="Voir tout" onAction={onShops} />
         {nearby.map((e) => (
           <ShopRow
             key={e.id}
@@ -634,46 +612,15 @@ function ClientHome({
       </section>
 
       <button
-        onClick={onRecharge}
-        className="w-full rounded-2xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8] active:scale-[.99]"
-      >
-        Recharger ma carte
-      </button>
-      <button
         onClick={onAgent}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8] active:scale-[.99]"
       >
-        <Sparkles size={14} /> Agent IA — vocal et écrit
+        <Sparkles size={14} /> Assistant
       </button>
     </div>
   );
 }
 
-/** QR personnel réel, généré depuis la carte (jamais une image statique). */
-function MiniQr({ payload }: { payload: string }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let alive = true;
-    if (!payload) return;
-    QRCode.toDataURL(payload, {
-      margin: 0,
-      width: 96,
-      color: { dark: "#51206F", light: "#FFFFFF" },
-    })
-      .then((u) => { if (alive) setUrl(u); })
-      .catch(() => { if (alive) setUrl(""); });
-    return () => { alive = false; };
-  }, [payload]);
-  return (
-    <span className="flex h-[60px] w-[60px] items-center justify-center overflow-hidden rounded-xl border border-[#E9DDF2] bg-white">
-      {url ? (
-        <img src={url} alt="QR de votre carte PAYZIK" className="h-full w-full object-contain" />
-      ) : (
-        <QrCode size={26} className="text-[#A08BAE]" />
-      )}
-    </span>
-  );
-}
 
 function Quick({
   icon: Icon,

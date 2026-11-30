@@ -264,7 +264,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
                         : "bg-white text-slate-500 hover:bg-slate-50")
                     }
                   >
-                    <Wallet size={14} className="mr-1 inline" /> Utilisateur
+                    <Wallet size={14} className="mr-1 inline" /> Client
                   </button>
                   <button
                     onClick={() => setRole("merchant")}
