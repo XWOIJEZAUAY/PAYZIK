@@ -1,7 +1,5 @@
 # PAYZIK — Dossier complet pour business plan / business model / rapport
 
-Ce fichier regroupe, en langage simple, toutes les informations utiles sur le produit PAYZIK, son marché, ses fonctions, sa technique, ses données, ses coûts et ses pistes de revenus. Ce n'est pas forcément un document "propre", mais il contient les infos indispensables pour faire un rapport complet.
-
 ## 1. Identité du produit
 
 - Nom du produit : PAYZIK POS / PAYZIK — "Le réseau des commerces connectés".
@@ -561,6 +559,3 @@ L'assistant IA client est en lecture seule et ne fait aucune action financière 
 - transcription en temps réel ;
 - ne peut pas payer, recharger ou encaisser à la place du client.
 
-## 18. Résumé simple
-
-PAYZIK est une caisse intelligente pour les petits commerces marocains. Elle permet de vendre, gérer le stock, suivre le crédit client, utiliser des cartes rechargeables, recevoir des commandes, faire des promotions, être visible sur une carte locale et recevoir des notifications. Elle fonctionne sur téléphone, peut être installée comme app, et utilise Supabase pour la synchronisation. Le modèle économique peut combiner abonnement premium, commissions sur paiements, publicité locale et services avancés. Le projet est déjà en production partielle, avec une base technique solide mais encore des améliorations à faire sur l'audit UX, la sécurité et les revenus.
