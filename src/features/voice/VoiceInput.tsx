@@ -154,7 +154,7 @@ export function VoiceInput({
         return;
       }
       setPhase("thinking");
-      handleResult(await parseVoiceText(heard, store.products));
+      handleResult(await parseVoiceText(heard, store.products, "caisse"));
     };
     rec.onerror = () => {
       setPhase("idle");
@@ -320,7 +320,7 @@ export function VoiceInput({
             setManualText("");
             if (aiAvailable()) {
               setPhase("thinking");
-              handleResult(await parseVoiceText(text, store.products));
+              handleResult(await parseVoiceText(text, store.products, "caisse"));
             } else {
               setTranscript(text);
               const items = parseUtterance(text, store.products);

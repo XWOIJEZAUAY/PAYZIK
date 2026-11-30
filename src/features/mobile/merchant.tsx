@@ -1115,7 +1115,7 @@ function Caisse({
         }
       }
       const result = aiAvailable()
-        ? await parseVoiceText(text, storeRef.current.products)
+        ? await parseVoiceText(text, storeRef.current.products, "caisse")
         : null;
       // Sans IA disponible, on reconnaît quand même les noms du catalogue.
       const items = result
@@ -1129,6 +1129,12 @@ function Caisse({
         qty: i.qty,
         priceDh: i.product.priceDh,
       }));
+      // Conversation / salutation : réponse naturelle, pas de "produit introuvable".
+      if (result?.intent === "chat" && !items.length && !wantsTotal) {
+        const reply = result.reply || await shortReply("Salam ! Chnou bghiti nzid ?", `Caisse : ${text}`);
+        say({ role: "ai", kind: "info", text: reply });
+        return;
+      }
 
       if (wantsTotal) {
         // Le ticket papier animé s'ouvre sur demande de total, avec le bon montant.

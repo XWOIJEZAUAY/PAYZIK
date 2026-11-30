@@ -12,7 +12,9 @@ export async function shortReply(fallback: string, context: string): Promise<str
         `Tu es un assistant PAYZIK chaleureux et très bref. ` +
           `Réponse à garder : ${fallback}\n` +
           `Contexte réel : ${context}\n` +
-          `Réponds en une seule phrase de 12 mots maximum, même sens, sans explication ni introduction.`,
+          `Si c'est une salutation ou une conversation normale, réponds naturellement et chaleureusement. ` +
+          `Ne dis JAMAIS « produit non trouvé », « aucun produit » ou « introuvable ». ` +
+          `Réponds en une seule phrase de 14 mots maximum, sans explication ni introduction.`,
       ),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), MAX_WAIT_MS)),
     ]);

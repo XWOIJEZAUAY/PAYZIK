@@ -4,6 +4,7 @@
 import { env } from "../../config/env";
 import type { Product } from "../../types";
 import type { DetectedItem, VoiceResult } from "./gemini";
+import { isChatOnly, localChatReply, type AiMode } from "../../lib/aiIntent";
 
 const KEY = env.anthropicKey;
 const MODEL = "claude-haiku-5-5";
@@ -58,36 +59,52 @@ function catalog(products: Product[]) {
 export async function parseVoiceTextClaude(
   transcript: string,
   products: Product[],
+  mode: AiMode = "caisse",
 ): Promise<VoiceResult | null> {
+  if (isChatOnly(transcript)) {
+    return {
+      transcript,
+      items: [],
+      reply: localChatReply(transcript, mode),
+      intent: "chat",
+    };
+  }
   const out = await claudeJSON([
     {
       type: "text",
-      text: `Tu es l'assistant vocal d'une caisse d'épicerie marocaine (hanout).
-Le commerçant a dicté (darija marocaine ou français, transcription imparfaite possible) :
-« ${transcript} »
-Identifie UNIQUEMENT les produits du catalogue ci-dessous avec leurs quantités
-(jouj=2, tlata=3, wahed=1...). Réponds UNIQUEMENT en JSON valide :
+      text: `Tu es l'assistant vocal ${mode === "client" ? "d'un client PAYZIK" : "d'une caisse d'épicerie marocaine (hanout)"}.
+Le message : « ${transcript} »
+
+Classe l'intention puis réponds UNIQUEMENT en JSON valide :
 {
+  "intent": "order" | "chat",
   "items": [{"name": "<nom EXACT du catalogue>", "qty": <nombre>}],
-  "reply": "<réponse orale courte en darija, ex: 'Wakha, jouj Sidi Ali o wa7ed atay.'>"
+  "reply": "<réponse courte>"
 }
-Règles : n'invente aucun produit ; si rien n'est reconnu, items=[] et reply l'explique en darija.
-Réponds en darija (pas en tachelhit, pas en français).
+Règles :
+- intent="chat" (salutation, merci, conversation, aide, hors sujet produits) : items=[],
+  reply naturelle et chaleureuse. Ne dis JAMAIS « produit non trouvé » ni « aucun produit ».
+- intent="order" : identifie UNIQUEMENT les produits du catalogue (jouj=2, tlata=3, wahed=1...).
+  N'invente rien. Si rien n'est reconnu, items=[] et reply demande ce que le client veut.
+- ${mode === "client" ? "MODE CLIENT : aucune action de caisse/paiement/modification." : "MODE CAISSE : prépare la commande."}
+- Réponds en darija marocaine (pas en tachelhit, pas en français), sauf si le message est clairement en français.
 
 CATALOGUE :
 ${catalog(products)}`,
     },
   ]);
   if (!out) return null;
+  const intent = out.intent === "chat" || isChatOnly(transcript) ? "chat" : "order";
   return {
     transcript,
-    items: Array.isArray(out.items)
+    items: Array.isArray(out.items) && intent === "order"
       ? (out.items as DetectedItem[]).map((i) => ({
           name: String(i.name),
           qty: Math.max(1, Number(i.qty) || 1),
         }))
       : [],
     reply: String(out.reply ?? ""),
+    intent,
   };
 }
 

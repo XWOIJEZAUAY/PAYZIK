@@ -182,12 +182,15 @@ export function AgentChat({
           ? `C'est ajouté : ${items.map((i) => `${i.qty} × ${i.product.name}`).join(", ")}.`
           : "Je n'ai reconnu aucun produit du catalogue.");
       const cartTotal = items.reduce((s, i) => s + i.product.priceDh * i.qty, 0);
+      const isChat = result.intent === "chat" && !items.length;
+      const text = items.length ? `${base} Ça fait ${fmtDh(cartTotal)}.` : base;
       say({
         role: "agent",
-        text: items.length ? `${base} Ça fait ${fmtDh(cartTotal)}.` : base,
+        text,
+        kind: isChat ? "info" : undefined,
         products: items.map((i) => ({ productId: i.product.id })),
       });
-      speak(items.length ? `${base} Ça fait ${fmtDh(cartTotal)}.` : base);
+      speak(text);
       setPhase("idle");
     },
     [say],
@@ -209,7 +212,7 @@ export function AgentChat({
         return;
       }
       setPhase("thinking");
-      const result = await parseVoiceAudio(blob, storeRef.current.products);
+      const result = await parseVoiceAudio(blob, storeRef.current.products, "caisse");
       setMsgs((prev) => [
         ...prev,
         { id: mid(), role: "user", text: result?.transcript || "(dictée vocale)" },
@@ -243,7 +246,7 @@ export function AgentChat({
       }
       setPhase("thinking");
       setMsgs((prev) => [...prev, { id: mid(), role: "user", text: `« ${heard} »` }]);
-      handleVoiceResult(await parseVoiceText(heard, storeRef.current.products));
+      handleVoiceResult(await parseVoiceText(heard, storeRef.current.products, "caisse"));
     };
     rec.onerror = () => {
       setPhase("idle");
@@ -307,7 +310,7 @@ export function AgentChat({
     // (mode live supprimé)
     setPhase("thinking");
     if (aiAvailable()) {
-      handleVoiceResult(await parseVoiceText(text, storeRef.current.products));
+      handleVoiceResult(await parseVoiceText(text, storeRef.current.products, "caisse"));
     } else {
       const items = parseUtterance(text, storeRef.current.products);
       for (const { product, qty } of items) storeRef.current.addToCart(product.id, qty);

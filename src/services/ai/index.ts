@@ -17,6 +17,7 @@ import type { DetectedItem, VoiceResult } from "./gemini";
 
 export { matchProducts, classifyItems, speak, lastAiFailure, aiFailureMessage } from "./gemini";
 export type { DetectedItem, VoiceResult } from "./gemini";
+export type { AiIntent, AiMode } from "../../lib/aiIntent";
 
 export const aiAvailable = () => geminiAvailable() || claudeAvailable();
 
@@ -58,16 +59,18 @@ export const voiceMode = (): "audio" | "speech" | null =>
 export async function parseVoiceAudio(
   audio: Blob,
   products: Product[],
+  mode: "caisse" | "client" = "caisse",
 ): Promise<VoiceResult | null> {
-  return parseVoiceAudioGemini(audio, products);
+  return parseVoiceAudioGemini(audio, products, mode);
 }
 
 export async function parseVoiceText(
   transcript: string,
   products: Product[],
+  mode: "caisse" | "client" = "caisse",
 ): Promise<VoiceResult | null> {
-  if (geminiAvailable()) return parseVoiceTextGemini(transcript, products);
-  return parseVoiceTextClaude(transcript, products);
+  if (geminiAvailable()) return parseVoiceTextGemini(transcript, products, mode);
+  return parseVoiceTextClaude(transcript, products, mode);
 }
 
 export async function parsePhoto(
