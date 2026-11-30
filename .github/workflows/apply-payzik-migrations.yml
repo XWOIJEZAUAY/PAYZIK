@@ -1,0 +1,73 @@
+name: Apply PAYZIK SQL migrations
+on:
+  workflow_dispatch:
+    inputs:
+      apply_notifications:
+        description: Apply notifications SQL too
+        type: boolean
+        default: true
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure psql
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          psql --version
+      - name: Apply map migration
+        env:
+          PGPASSWORD: ${{ secrets.PAYZIK_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          psql "postgresql://postgres@db.ihiczzcajzwfhjwirjya.supabase.co:5432/postgres?sslmode=require" \
+            -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261129001000_shop_location_map.sql
+      - name: Apply notifications migration
+        continue-on-error: true
+        if: ${{ inputs.apply_notifications }}
+        env:
+          PGPASSWORD: ${{ secrets.PAYZIK_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          psql "postgresql://postgres@db.ihiczzcajzwfhjwirjya.supabase.co:5432/postgres?sslmode=require" \
+            -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261129000500_server_notifications.sql
+      - name: Verify
+        env:
+          PGPASSWORD: ${{ secrets.PAYZIK_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          psql "postgresql://postgres@db.ihiczzcajzwfhjwirjya.supabase.co:5432/postgres?sslmode=require" \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          select
+            (select count(*)::int from information_schema.columns
+              where table_schema='public' and table_name='shops'
+                and column_name in ('latitude','longitude','neighbourhood')) as geo_columns,
+            (select count(*)::int from pg_trigger
+              where tgrelid='public.shops'::regclass
+                and tgname='payzik_guard_shop_location'
+                and not tgisinternal) as location_guard,
+            (to_regprocedure('public.payzik_public_map_shops(text,text)') is not null) as map_rpc,
+            (to_regprocedure('public.payzik_complete_onboarding(text,text,text,text,text,text,text,text,text,text,text,text,boolean,double precision,double precision,text,boolean)') is not null) as onboarding_rpc,
+            (to_regprocedure('public.create_shop(text,text,text,text,text,text,double precision,double precision,text,boolean)') is not null) as create_shop_rpc,
+            (to_regprocedure('public.update_shop(uuid,text,text,text,text,text,text,double precision,double precision,text,boolean)') is not null) as update_shop_rpc,
+            has_function_privilege('anon','public.payzik_public_map_shops(text,text)','execute') as anon_map_grant,
+            has_function_privilege('authenticated','public.payzik_public_map_shops(text,text)','execute') as auth_map_grant,
+            (select relrowsecurity from pg_class where oid='public.shops'::regclass) as shops_rls,
+            (to_regclass('public.notifications') is not null) as notifications_table,
+            (to_regclass('public.push_subscriptions') is not null) as push_subscriptions_table,
+            (select count(*)::int from pg_trigger
+              where tgrelid='public.notifications'::regclass
+                and tgname='payzik_dispatch_push'
+                and not tgisinternal) as push_dispatch_trigger;
+          select not exists (
+            select 1 from pg_proc
+            where oid = 'public.payzik_public_map_shops(text,text)'::regprocedure
+              and (prosrc like '%owner_user_id%' or prosrc like '%responsible_name%' or prosrc like '%phone%')
+          ) as public_rpc_has_no_private_fields;
+          SQL
