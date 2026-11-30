@@ -54,12 +54,12 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
   const totalSteps = role === "merchant" ? 4 : 3;
   const stepTitle =
     signupStep === 1
-      ? "1/4 · Créer le compte"
+      ? `1/${totalSteps} · Créer le compte`
       : signupStep === 2
-        ? "2/4 · Informations"
+        ? `2/${totalSteps} · Informations`
         : signupStep === 3
-          ? "3/4 · Localisation"
-          : "4/4 · Publication";
+          ? `3/${totalSteps} · Localisation`
+          : `${totalSteps}/${totalSteps} · Publication`;
 
   const shopInput = (): ShopOnboarding | undefined =>
     role === "merchant" && shopName.trim()

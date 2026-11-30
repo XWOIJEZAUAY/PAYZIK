@@ -1529,7 +1529,13 @@ function PayModal({
 
   const submit = async () => {
     setBusy(true);
-    const err = await onConfirm(target, typeof amount === "number" ? amount : 0);
+    const parsedAmount = typeof amount === "number" ? amount : Number((amount ?? "").replace(",", "."));
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setError("Montant invalide.");
+      setBusy(false);
+      return;
+    }
+    const err = await onConfirm(target, parsedAmount);
     setBusy(false);
     if (err) setError(err);
     else onClose();
@@ -1580,7 +1586,11 @@ function PayModal({
         <input
           inputMode="decimal"
           value={amount}
-          onChange={(e) => { setAmount(e.target.value ? Number(e.target.value) : ""); setError(""); }}
+          onChange={(e) => {
+          const parsed = e.target.value.replace(",", ".");
+          setAmount(parsed === "" ? "" : Number(parsed));
+          setError("");
+        }}
           placeholder="Autre montant (DH)"
           aria-label="Montant à payer"
           className="mt-2 h-10 w-full rounded-xl border border-[#E9DDF2] bg-white px-3 font-mono text-[13px] outline-none focus:border-[#E91E83]"
@@ -1634,7 +1644,7 @@ function PayModal({
       <Btn
         className="mt-3 h-12 w-full !text-[12px] bg-gradient-to-r from-[#E91E83] to-[#F43F9E]"
         onClick={() => void submit()}
-        disabled={busy || typeof amount !== "number" || amount <= 0}
+        disabled={busy || typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0}
       >
         <Check size={16} /> {busy ? "Envoi en cours…" : "Continuer"}
       </Btn>

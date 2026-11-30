@@ -247,6 +247,7 @@ export function MerchantSpace({
             shopCity={shopCity}
             shopIds={shopIds}
             setTab={setTab}
+            onNotifications={onOpenNotifications}
           />
         )}
         {tab === "caisse" && (
@@ -302,12 +303,14 @@ function MerchantHome({
   shopCity,
   shopIds,
   setTab,
+  onNotifications,
 }: {
   store: StoreType;
   shopName: string;
   shopCity: string;
   shopIds: string[];
   setTab: (t: MerchantTab) => void;
+  onNotifications: () => void;
 }) {
   const [orders, setOrders] = useState<PrepOrder[]>([]);
 
@@ -453,7 +456,7 @@ function MerchantHome({
       <section className="space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="text-[13px] font-bold text-[#21152C]">Notifications</h2>
-          <button onClick={() => setTab("orders")} className="text-[10.5px] font-bold text-[#E91E83]">
+          <button onClick={onNotifications} className="text-[10.5px] font-bold text-[#E91E83]">
             Voir tout
           </button>
         </div>

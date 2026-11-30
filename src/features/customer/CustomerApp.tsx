@@ -171,7 +171,7 @@ export function CustomerApp({
 
   const handlePay = (target: Establishment, amount: number) => {
     if (!card) return "Aucune carte PAYZIK sur ce compte.";
-    if (amount <= 0) return "Saisis un montant valide.";
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return "Saisis un montant valide.";
     if (amount > card.balanceDh)
       return `Solde insuffisant (${fmtDh(card.balanceDh)} disponibles). Recharge ta carte.`;
     const ok = store.payWithCard(card.id, amount, `Paiement ${target.name}`);
@@ -1393,10 +1393,11 @@ function PayModal({
           </div>
           <input
             autoFocus
-            inputMode="numeric"
+            inputMode="decimal"
             value={amount}
             onChange={(e) => {
-              setAmount(e.target.value ? Number(e.target.value) : "");
+              const parsed = e.target.value.replace(",", ".");
+              setAmount(parsed === "" ? "" : Number(parsed));
               setError("");
             }}
             placeholder="Montant libre"
@@ -1428,9 +1429,9 @@ function PayModal({
           <Button
             variant="accent"
             className="flex-1"
-            disabled={typeof amount !== "number" || amount <= 0}
+            disabled={typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0}
             onClick={() => {
-              if (typeof amount !== "number") return;
+              if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return;
               const err = onConfirm(target, amount);
               if (err) setError(err);
             }}
