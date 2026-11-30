@@ -268,7 +268,6 @@ export function MerchantSpace({
         {tab === "profil" && (
           <MerchantProfile
             name={storeName}
-            city={shopCity}
             image={shopImage ?? user?.image ?? null}
             user={user}
             onProfile={onProfile}
@@ -494,7 +493,7 @@ function MerchantHome({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[11.5px] font-bold text-[#21152C]">
-                    Ticket #{s.ticketNo} · {s.clientName ?? s.method}
+                    {s.clientName ?? "Paiement reçu"}
                   </p>
                   <p className="text-[9.5px] text-[#81748A]">
                     {new Date(s.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}
@@ -687,14 +686,12 @@ function MerchantClients({
 
 function MerchantProfile({
   name,
-  city,
   image,
   user,
   onProfile,
   onLogout,
 }: {
   name: string;
-  city: string;
   image?: string | null;
   user?: Profile;
   onProfile: () => void;
@@ -707,9 +704,7 @@ function MerchantProfile({
         <div className="mx-auto w-fit rounded-full ring-4 ring-[#F1E5FA]">
           <Avatar name={name} image={image} />
         </div>
-        <p className="mt-2 text-[15px] font-extrabold text-[#21152C]">{name}</p>
-        <p className="text-[10.5px] text-[#81748A]">{city || "Ville non renseignée"}</p>
-        <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#EAF9F1] px-2.5 py-1 text-[9.5px] font-bold text-[#059669]">
+        <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#EAF9F1] px-2.5 py-1 text-[9.5px] font-bold text-[#059669]">
           <BadgeCheck size={12} /> Boutique active
         </span>
         {user?.email && <p className="mt-2 truncate text-[10px] text-[#81748A]">{user.email}</p>}
@@ -2197,15 +2192,31 @@ function MerchantStock({
       </div>
 
       {list.length === 0 && (
-        <Empty icon={<Package size={22} />} title="Aucun produit" hint="Change de catégorie." />
+        <div className="space-y-3 rounded-2xl border border-dashed border-[#E9DDF2] bg-white p-4 text-center">
+          <Empty
+            icon={<Package size={22} />}
+            title="Aucun produit"
+            hint={store.products.length ? "Changez de catégorie ou de recherche." : "Ajoutez votre premier produit pour alimenter la caisse."}
+          />
+          {store.products.length === 0 && (
+            <button
+              onClick={() => setAdding(true)}
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#E91E83] text-[12px] font-bold text-white active:scale-[.99]"
+            >
+              <Plus size={15} /> Ajouter un produit
+            </button>
+          )}
+        </div>
       )}
 
-      <button
-        onClick={() => setAdding(true)}
-        className="fixed bottom-[88px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#E91E83] px-4 py-3 text-[12px] font-bold text-white shadow-lg active:scale-95"
-      >
-        <Plus size={16} /> Nouveau produit
-      </button>
+      {store.products.length > 0 && (
+        <button
+          onClick={() => setAdding(true)}
+          className="fixed bottom-[88px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#E91E83] px-4 py-3 text-[12px] font-bold text-white shadow-lg active:scale-95"
+        >
+          <Plus size={16} /> Nouveau produit
+        </button>
+      )}
 
       <ProductEditorSheet
         product={active}
