@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; width:1414px; height:2000px; background:#FDF9FE; font-family: "Segoe UI", Inter, Arial, sans-serif; color:#21152C; }
+  .page { width:1414px; height:2000px; padding:96px 104px; display:flex; flex-direction:column; gap:64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; }
+  .logo { height:72px; }
+  .badge { font-size:22px; font-weight:700; color:#51206F; border:2px solid #E9DDF2; padding:12px 20px; border-radius:999px; }
+  .hero { text-align:center; margin-top:24px; }
+  .kicker { font-size:26px; font-weight:700; color:#E91E83; letter-spacing:2px; text-transform:uppercase; }
+  h1 { font-size:96px; line-height:1.05; margin:24px 0 28px; color:#21152C; font-weight:900; }
+  .sub { font-size:34px; line-height:1.35; color:#51206F; max-width:980px; margin:0 auto; font-weight:500; }
+  .boltWrap { display:flex; justify-content:center; margin:48px 0 24px; }
+  .bolt { width:260px; height:260px; filter: drop-shadow(0 24px 48px rgba(81,32,111,.18)); }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:24px; }
+  .card { background:#FFFFFF; border:1px solid #E9DDF2; border-radius:28px; padding:36px 30px; text-align:center; box-shadow:0 8px 24px rgba(81,32,111,.06); }
+  .card h3 { font-size:30px; margin:0 0 12px; color:#51206F; font-weight:800; }
+  .card p { font-size:22px; line-height:1.4; color:#81748A; margin:0; }
+  .ctaRow { display:flex; align-items:center; justify-content:center; gap:40px; margin-top:24px; }
+  .qr { width:220px; height:220px; border-radius:20px; border:1px solid #E9DDF2; padding:12px; background:#fff; }
+  .ctaText { font-size:30px; font-weight:700; color:#21152C; line-height:1.35; }
+  .ctaText span { display:block; color:#E91E83; }
+  .footer { margin-top:auto; display:flex; align-items:center; justify-content:space-between; font-size:22px; color:#81748A; }
+  .url { font-weight:700; color:#51206F; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <img class="logo" src="payzik-logo-transparent.png" alt="PAYZIK">
+    <div class="badge">Caisse intelligente</div>
+  </div>
+
+  <div class="hero">
+    <div class="kicker">Pour les commerces du Maroc</div>
+    <h1>Ta caisse parle<br>enfin ta langue.</h1>
+    <p class="sub">Vends plus vite. Compte juste. Garde tes clients. Stock, crédit et paiements dans une seule app.</p>
+    <div class="boltWrap">
+      <img class="bolt" src="payzik-bolt-brand.png" alt="">
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Caisse vocale</h3>
+      <p>Encaisse par texte ou voix en darija et tamazight.</p>
+    </div>
+    <div class="card">
+      <h3>Stock</h3>
+      <p>Suis tes produits et tes alertes en temps réel.</p>
+    </div>
+    <div class="card">
+      <h3>Kridi</h3>
+      <p>Gère le crédit client sans carnet papier.</p>
+    </div>
+  </div>
+
+  <div class="ctaRow">
+    <img class="qr" src="payzik-qr.png" alt="QR code PAYZIK">
+    <div class="ctaText">
+      Scanne pour essayer<br>
+      <span>payzik-l5fn.vercel.app</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>PAYZIK — Le réseau des commerces connectés</div>
+    <div class="url">payzik-l5fn.vercel.app</div>
+  </div>
+</div>
+</body>
+</html>
+'@ | Set-Content -Path public/brand/payzik-flyer-clean.html -Encoding UTF8
