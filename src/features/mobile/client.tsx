@@ -707,9 +707,11 @@ function ShopRow({
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[12.5px] font-bold text-[#21152C]">{e.name}</p>
-        <p className="flex items-center gap-1 text-[10px] text-[#81748A]">
-          <MapPin size={10} /> {e.district}
-        </p>
+        {e.district ? (
+          <p className="flex items-center gap-1 text-[10px] text-[#81748A]">
+            <MapPin size={10} /> {e.district}
+          </p>
+        ) : null}
         <div className="mt-0.5">
           <RatingStars value={e.rating} onRate={onRate} small />
         </div>
@@ -777,7 +779,7 @@ function ClientCard({
             <p className="text-[9px] uppercase tracking-wider text-white/60">Solde</p>
             <p className="font-mono text-[18px] font-bold">{fmtDh(card?.balance_dh ?? 0)}</p>
           </div>
-          <p className="text-[10px] text-white/70">Une seule carte</p>
+
         </div>
       </div>
 
