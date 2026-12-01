@@ -242,7 +242,7 @@ export function Input({
   return (
     <input
       className={cn(
-        "h-10 w-full rounded-xl border bg-surface2 px-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-teal focus:bg-surface focus:ring-2 focus:ring-accent-soft",
+        "h-10 w-full rounded-xl border bg-surface2 px-3 text-sm text-ink outline-none transition-colors placeholder:text-[#51206F]/65 focus:border-[#E91E83] focus:bg-surface focus:ring-2 focus:ring-[#F1E5FA]",
         className,
       )}
       {...props}
@@ -263,7 +263,7 @@ export function Field({
 }) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
+      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#51206F]/80">
         {label}
       </span>
       {children}

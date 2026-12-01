@@ -192,7 +192,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
       <Card className="w-full max-w-[380px] space-y-4 p-5">
         <div className="text-center">
           <h1 className="text-[24px] font-black text-ink">PAYZIK</h1>
-          <p className="text-[12px] text-slate-400">
+          <p className="text-[12px] text-[#81748A]">
             {mode === "login" ? "Connexion" : role === "merchant" ? "Compte boutique" : "Compte client"}
           </p>
         </div>
@@ -215,7 +215,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               "flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-all " +
               (mode === "login"
                 ? "border-brand bg-brand text-white"
-                : "bg-white text-slate-500 hover:bg-slate-50")
+                : "bg-white text-[#51206F] hover:bg-[#F7F1FB]")
             }
           >
             <LogIn size={14} className="mr-1 inline" /> Se connecter
@@ -226,7 +226,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               "flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-all " +
               (mode === "signup"
                 ? "border-brand bg-brand text-white"
-                : "bg-white text-slate-500 hover:bg-slate-50")
+                : "bg-white text-[#51206F] hover:bg-[#F7F1FB]")
             }
           >
             <UserPlus size={14} className="mr-1 inline" /> Créer un compte
@@ -365,7 +365,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-slate-200" />
               </div>
-              <div className="relative flex justify-center text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="relative flex justify-center text-[10px] uppercase tracking-wider text-[#81748A]">
                 <span className="bg-white px-2">ou</span>
               </div>
             </div>
