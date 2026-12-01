@@ -162,14 +162,14 @@ function NotificationsSheet({
       ) : (
         <>
           <div className="space-y-1.5">
-            {items.map((n) => (
+            {items.slice(0, 8).map((n) => (
               <div
                 key={n.id}
                 className={`rounded-xl border p-2.5 ${
                   n.read ? "border-[#E9DDF2] bg-white" : "border-[#A7F3D0] bg-[#ECFDF5]"
                 }`}
               >
-                <p className="text-[11.5px] font-semibold text-[#21152C]">{n.text}</p>
+                <p className="truncate text-[11.5px] font-semibold text-[#21152C]">{n.text}</p>
                 <p className="mt-0.5 text-[9.5px] text-[#81748A]">
                   {new Date(n.at).toLocaleString("fr-FR", {
                     day: "2-digit",
@@ -181,6 +181,11 @@ function NotificationsSheet({
               </div>
             ))}
           </div>
+          {items.length > 8 && (
+            <p className="mt-2 text-center text-[10px] text-[#81748A]">
+              {items.length - 8} notification{items.length - 8 > 1 ? "s" : ""} plus ancienne{items.length - 8 > 1 ? "s" : ""}
+            </p>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Btn variant="soft" onClick={onClose}>
               <CheckCheck size={14} /> Fermer
