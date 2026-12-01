@@ -162,6 +162,7 @@ export function ClientCatalog({
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: "welcome", role: "ai", text: "Dis-moi ce qu'il te faut." },
@@ -383,13 +384,18 @@ export function ClientCatalog({
       </section>
 
       <section className="overflow-hidden rounded-xl border border-[#E9DDF2] bg-white">
-        <div className="flex items-center gap-2 border-b border-[#E9DDF2] bg-[#FFF7F2] px-3 py-2.5">
+        <button
+          onClick={() => setChatOpen((v) => !v)}
+          className="flex w-full items-center gap-2 border-b border-[#E9DDF2] bg-[#FFF7F2] px-3 py-2.5"
+        >
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E91E83] text-white">
             <Bot size={14} />
           </span>
           <p className="text-[12px] font-bold text-[#21152C]">Commander</p>
           <Sparkles size={13} className="ml-auto text-[#8136A8]" />
-        </div>
+        </button>
+        {chatOpen && (
+        <>
         <div className="max-h-56 space-y-2 overflow-y-auto scrollbar-thin p-2.5">
           {msgs.map((m) => (
             <div
@@ -432,6 +438,8 @@ export function ClientCatalog({
             <Send size={14} />
           </button>
         </div>
+        </>
+        )}
       </section>
 
       <section className="rounded-xl border border-[#E9DDF2] bg-white p-3.5">
