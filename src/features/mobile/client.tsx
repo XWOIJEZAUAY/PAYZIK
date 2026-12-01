@@ -473,10 +473,12 @@ function ClientHome({
 
   return (
     <div className="animate-fade-up -mt-4 space-y-5 pb-2">
-      {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
-      {partnerAd && (
-        <PartnerAdBanner ad={partnerAd} onHide={() => onHidePartnerAd(partnerAd.id)} />
-      )}
+      <div className="mt-3 space-y-3">
+        {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
+        {partnerAd && (
+          <PartnerAdBanner ad={partnerAd} onHide={() => onHidePartnerAd(partnerAd.id)} />
+        )}
+      </div>
 
       {/* Trois actions rapides */}
       <section className="mt-2 grid grid-cols-4 gap-2">
