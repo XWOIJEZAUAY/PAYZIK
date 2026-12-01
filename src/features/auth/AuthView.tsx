@@ -200,7 +200,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
         {confirmSent && (
           <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             <p className="text-center">
-              ✉️ Confirme l'email envoyé à <strong>{email}</strong>.
+              Confirme l'email envoyé à <strong>{email}</strong>.
             </p>
             <p className="text-center text-xs">
               Ouvre le lien reçu : la connexion est automatique.
@@ -254,7 +254,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
                 {role === "merchant" && (
                   <>
                     <PlanPicker premium={premium} onChange={setPremium} />
-                    <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Responsable commercial" />
+                    <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Responsable boutique" />
                     <Input value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="Nom de la boutique *" />
                   </>
                 )}

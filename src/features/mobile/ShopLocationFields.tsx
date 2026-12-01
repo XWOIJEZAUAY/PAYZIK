@@ -11,7 +11,7 @@ import {
   searchAddresses,
   type GeoAddress,
 } from "../../services/geo/geocoding";
-import { LOCATION_HINT, MAP_CONFIG } from "../../services/geo/config";
+import { MAP_CONFIG } from "../../services/geo/config";
 import { hasValidLocation, type ShopLocationValue } from "./shopLocation";
 import { Btn, cx, Pane } from "./ui";
 import "leaflet/dist/leaflet.css";
@@ -156,13 +156,11 @@ export function ShopLocationFields({
           {hasValidLocation(value) ? "Position définie" : "Position requise"}
         </span>
       </div>
-      <p className="text-[10.5px] leading-snug text-[#81748A]">{LOCATION_HINT}</p>
-
       <div className="flex gap-2">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher une adresse commerciale"
+          placeholder="Rechercher une adresse"
           className="h-10 flex-1 rounded-xl border border-[#E9DDF2] bg-white px-3 text-[12px] outline-none focus:border-[#E91E83]"
         />
         <Btn variant="soft" onClick={() => void search()} disabled={searching || query.trim().length < 3}>
@@ -184,7 +182,7 @@ export function ShopLocationFields({
       )}
 
       <Btn variant="dark" onClick={useGps} disabled={locating} className="w-full">
-        <LocateFixed size={14} /> {locating ? "Localisation…" : "Utiliser ma position actuelle"}
+        <LocateFixed size={14} /> {locating ? "Localisation…" : "Ma position"}
       </Btn>
 
       <div className="h-[230px] overflow-hidden rounded-xl border border-[#E9DDF2]">
@@ -213,14 +211,14 @@ export function ShopLocationFields({
         </MapContainer>
       </div>
       <p className="flex items-center gap-1 text-[9.5px] text-[#81748A]">
-        <MapPin size={10} /> Touche la carte pour placer le marqueur, puis déplace-le pour corriger.
+        <MapPin size={10} /> Touche la carte pour placer le marqueur.
       </p>
 
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Adresse commerciale" value={value.address} onChange={(v) => onChange({ ...value, address: v })} />
+        <Field label="Adresse" value={value.address} onChange={(v) => onChange({ ...value, address: v })} />
         <Field label="Ville" value={value.city} onChange={(v) => onChange({ ...value, city: v })} />
       </div>
-      <Field label="Quartier (si connu)" value={value.neighbourhood} onChange={(v) => onChange({ ...value, neighbourhood: v })} />
+      <Field label="Quartier" value={value.neighbourhood} onChange={(v) => onChange({ ...value, neighbourhood: v })} />
 
       {error && <p className="text-[10.5px] font-semibold text-[#DC2626]">{error}</p>}
       {!hasValidLocation(value) && !error && (
