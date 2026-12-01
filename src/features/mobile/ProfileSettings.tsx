@@ -211,7 +211,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
                 }}
               />
             </label>
-            <Field label="Nom du hanout" value={shopName} onChange={setShopName} />
+            <Field label="Nom de la boutique" value={shopName} onChange={setShopName} />
             <ShopLocationFields value={shopLocation} onChange={setShopLocation} />
             <Field label="Téléphone" value={shopPhone} onChange={setShopPhone} />
             <Field label="Responsable" value={shopResponsible} onChange={setShopResponsible} />

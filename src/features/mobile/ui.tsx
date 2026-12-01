@@ -88,8 +88,8 @@ export function Btn({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant }) {
   const variants: Record<BtnVariant, string> = {
-    // Principal : rose plein, texte blanc.
-    primary: "bg-[#D91A73] text-white active:bg-[#B0155C] shadow-sm",
+    // Principal : rose PAYZIK, texte blanc, lisible.
+    primary: "bg-[#E91E83] text-white text-[16px] active:bg-[#C2185B] shadow-sm",
     // Secondaire : fond blanc, bordure douce, texte violet.
     secondary: "bg-white text-[#51206F] border border-[#E9DDF2] active:bg-[#F7F1FB]",
     // Tertiaire : lien texte rose.
