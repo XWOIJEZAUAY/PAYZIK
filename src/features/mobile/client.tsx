@@ -5,7 +5,7 @@ import {
   ArrowRight,
   Bell,
   Check,
-  CheckCircle2,
+
   ChevronRight,
   Clock3,
   CreditCard,
@@ -1184,14 +1184,9 @@ function TransactionRow({
   const date = new Date(tx.createdAt);
   return (
     <div className="animate-fade-up flex items-center gap-2.5 rounded-2xl bg-white p-3 shadow-sm">
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${topUp ? "bg-[#EAF9F1] text-[#059669]" : "bg-[#FCEAF4] text-[#E91E83]"}`}>
-        {topUp ? <ArrowDownToLine size={18} /> : <CheckCircle2 size={18} />}
-      </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[12px] font-bold text-[#21152C]">{txShopName(tx, shops)}</p>
-        <p className="truncate text-[10px] text-[#81748A]">
-          {tx.description || (topUp ? "Recharge" : "Paiement")} · {fmtDateSimple(date)}
-        </p>
+        <p className="truncate text-[10px] text-[#81748A]">{fmtDateSimple(date)}</p>
       </div>
       <div className="shrink-0 text-right">
         <p className={`font-mono text-[12px] font-bold ${topUp ? "text-[#059669]" : "text-[#21152C]"}`}>
