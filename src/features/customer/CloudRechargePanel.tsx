@@ -77,7 +77,7 @@ export function CloudRechargePanel({
     <div className="space-y-2.5">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between rounded-xl border border-[#E9DDF2] bg-white px-3.5 py-2.5 text-[12px] font-semibold text-[#21152C] active:scale-[.99]"
+        className="flex h-12 w-full items-center justify-between rounded-xl border border-[#E9DDF2] bg-white px-3.5 text-[12px] font-semibold text-[#51206F] active:scale-[.99]"
       >
         <span>Recharger ma carte</span>
         <span className="text-[#81748A]">{open ? "−" : "+"}</span>
