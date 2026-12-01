@@ -472,7 +472,7 @@ function ClientHome({
   const partnerAd = partnerAds.find((a) => a.id !== hiddenPartnerAd);
 
   return (
-    <div className="animate-fade-up -mt-4 space-y-4 pb-2">
+    <div className="animate-fade-up -mt-4 space-y-5 pb-2">
       {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
       {partnerAd && (
         <PartnerAdBanner ad={partnerAd} onHide={() => onHidePartnerAd(partnerAd.id)} />
