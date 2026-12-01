@@ -154,13 +154,10 @@ function NotificationsSheet({
     <Sheet open={open} onClose={onClose} title="Notifications">
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-8 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F1E5FA] text-[#8136A8]">
             <Bell size={22} />
           </span>
           <p className="text-[12px] font-bold text-[#21152C]">Aucune notification</p>
-          <p className="text-[10.5px] text-[#81748A]">
-            Les paiements, crédits et commandes apparaîtront ici.
-          </p>
         </div>
       ) : (
         <>
@@ -192,10 +189,7 @@ function NotificationsSheet({
               <Trash2 size={14} /> Effacer
             </Btn>
           </div>
-          <p className="mt-3 text-center text-[9.5px] leading-relaxed text-[#81748A]">
-            Enregistrées sur ton compte PAYZIK : elles apparaissent sur tous tes appareils, même
-            lorsque l'application est fermée si tu autorises les alertes.
-          </p>
+
         </>
       )}
     </Sheet>

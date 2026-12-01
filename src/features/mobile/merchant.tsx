@@ -242,12 +242,7 @@ export function MerchantSpace({
         )}
       >
         {tab === "home" && (
-          <MerchantHome
-            store={store}
-            shopIds={shopIds}
-            setTab={setTab}
-            onNotifications={onOpenNotifications}
-          />
+          <MerchantHome store={store} shopIds={shopIds} setTab={setTab} />
         )}
         {tab === "caisse" && (
           <Caisse
@@ -293,12 +288,10 @@ function MerchantHome({
   store,
   shopIds,
   setTab,
-  onNotifications,
 }: {
   store: StoreType;
   shopIds: string[];
   setTab: (t: MerchantTab) => void;
-  onNotifications: () => void;
 }) {
   const [orders, setOrders] = useState<PrepOrder[]>([]);
 
@@ -396,11 +389,7 @@ function MerchantHome({
               </div>
             ))}
           </div>
-        ) : (
-          <p className="mt-4 rounded-xl bg-white/70 px-3 py-2 text-[10.5px] text-[#81748A]">
-            Le graphique apparaîtra après vos premières ventes réelles.
-          </p>
-        )}
+        ) : null}
       </section>
 
       <section className="grid grid-cols-3 gap-2">
@@ -421,30 +410,34 @@ function MerchantHome({
         ))}
       </section>
 
-      <section className="grid grid-cols-2 gap-2 pb-16">
+      <button
+        onClick={() => setTab("caisse")}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#E91E83] text-[15px] font-semibold text-white shadow-sm active:scale-[.99]"
+      >
+        <ScanLine size={17} /> Ouvrir la caisse
+      </button>
+
+      <section className="grid grid-cols-3 gap-2">
         {sections.map((s, i) => (
           <button
             key={s.id}
             onClick={() => setTab(s.id)}
-            className="animate-fade-up flex items-center gap-2.5 rounded-2xl bg-white p-3 text-left shadow-sm active:scale-[.98]"
+            className="animate-fade-up flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2.5 text-center shadow-sm active:scale-[.98]"
             style={{ animationDelay: `${i * 45}ms`, animationFillMode: "both" }}
           >
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${s.tone}`}>
-              <s.icon size={17} />
+            <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${s.tone}`}>
+              <s.icon size={16} />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] font-bold text-[#21152C]">{s.label}</span>
-            </span>
-            <ChevronRight size={14} className="shrink-0 text-[#A08BAE]" />
+            <span className="w-full truncate text-[10.5px] font-semibold text-[#21152C]">{s.label}</span>
           </button>
         ))}
       </section>
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-[13px] font-bold text-[#21152C]">Notifications</h2>
-          <button onClick={onNotifications} className="text-[10.5px] font-bold text-[#E91E83]">
-            Voir tout
+          <h2 className="text-[13px] font-bold text-[#21152C]">Activité</h2>
+          <button onClick={() => setTab("bilan")} className="text-[10.5px] font-bold text-[#E91E83]">
+            Tout voir
           </button>
         </div>
         {events.length ? (
@@ -470,17 +463,7 @@ function MerchantHome({
               </div>
             ))}
           </div>
-        ) : (
-          <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
-            <Bell size={16} className="text-[#E91E83]" />
-            Aucune notification pour le moment.
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-[13px] font-bold text-[#21152C]">Dernières ventes</h2>
-        {store.sales.length ? (
+        ) : store.sales.length ? (
           <div className="space-y-1.5">
             {[...store.sales].reverse().slice(0, 3).map((s, i) => (
               <div
@@ -506,17 +489,11 @@ function MerchantHome({
         ) : (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
             <Receipt size={16} className="text-[#8136A8]" />
-            Les ventes réelles apparaîtront ici.
+            Aucune activité pour le moment.
           </div>
         )}
       </section>
 
-      <button
-        onClick={() => setTab("caisse")}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#E91E83] to-[#F43F9E] text-[12px] font-bold text-white shadow-sm active:scale-[.99]"
-      >
-        <ScanLine size={17} /> Ouvrir la caisse
-      </button>
     </div>
   );
 }
@@ -558,12 +535,11 @@ function MerchantClients({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {[
-          { label: "Total des créances", value: fmtDh(totalDebt), tone: "bg-[#FCEAF4] text-[#E91E83]" },
-          { label: "Total remboursé", value: fmtDh(repaid), tone: "bg-[#EAF9F1] text-[#059669]" },
-          { label: "Clients débiteurs", value: String(debtors.length), tone: "bg-[#F1E5FA] text-[#8136A8]" },
-          { label: "Montant restant", value: fmtDh(totalDebt), tone: "bg-white text-[#51206F]" },
+          { label: "Créances", value: fmtDh(totalDebt), tone: "bg-[#FCEAF4] text-[#E91E83]" },
+          { label: "Remboursé", value: fmtDh(repaid), tone: "bg-[#EAF9F1] text-[#059669]" },
+          { label: "Débiteurs", value: String(debtors.length), tone: "bg-[#F1E5FA] text-[#8136A8]" },
         ].map((k, i) => (
           <div
             key={k.label}
@@ -752,8 +728,7 @@ function MerchantHeader({
           <Avatar name={name} image={image} square />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/75">PAYZIK Business</p>
-          <p className="truncate text-[15px] font-bold leading-tight">{name}</p>
+          <p className="truncate text-[16px] font-semibold leading-tight">{name}</p>
           {city && <p className="truncate text-[10px] text-white/70">{city}</p>}
         </div>
         <button
@@ -1139,7 +1114,7 @@ function Caisse({
           <p className="mt-5 text-[16px] font-bold">
             {live === "connecting" ? "Connexion à l'assistant…" : "Écoute en cours..."}
           </p>
-          <p className="mt-1 text-[11.5px] text-white/70">Vous pouvez parler maintenant</p>
+
           <button
             onClick={toggleLive}
             className="mt-7 rounded-2xl border border-white/30 bg-white/10 px-6 py-2.5 text-[12px] font-bold active:scale-95"
@@ -1160,9 +1135,7 @@ function Caisse({
                 <Zap size={32} fill="currentColor" />
               </span>
             </div>
-            <p className="mt-5 max-w-[270px] text-[14px] font-bold leading-snug text-[#21152C]">
-              Bonjour ! Ajoutez vos produits à la caisse.
-            </p>
+            <p className="mt-5 text-[14px] font-bold text-[#21152C]">Ajoutez vos produits.</p>
           </div>
         )}
 
@@ -1304,9 +1277,9 @@ function Caisse({
             <button
               onClick={() => setTicketOpen(true)}
               disabled={store.cart.length === 0}
-              className="flex items-center gap-1 rounded-lg border border-[#E9DDF2] px-2.5 py-2 text-[10.5px] font-semibold text-[#21152C] disabled:opacity-30"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-[#E91E83] px-3 text-[13px] font-semibold text-white shadow-sm disabled:opacity-30"
             >
-              <Receipt size={13} /> Ticket · Payer
+              <Receipt size={14} /> Payer
             </button>
           </div>
         </div>
@@ -1365,7 +1338,7 @@ function Caisse({
               ref={inputRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="2 lait, 1 pain…"
+              placeholder="Ta commande"
               className="h-11 min-w-0 flex-1 rounded-xl border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[12px] outline-none focus:border-[#E91E83]"
             />
             <button
@@ -1983,7 +1956,7 @@ function MerchantKridi({
         <Empty
           icon={<BookOpen size={22} />}
           title="Aucune créance"
-          hint="Les achats à crédit apparaîtront ici."
+          hint="Aucun crédit pour le moment."
         />
       )}
 
@@ -2105,7 +2078,7 @@ function MerchantStock({
     <div className="animate-fade-up space-y-3">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-[15px] font-bold text-[#21152C]">Catalogue de référence</h2>
+          <h2 className="text-[15px] font-bold text-[#21152C]">Catalogue</h2>
         </div>
         <span className="flex items-center gap-1 text-[11px] font-semibold text-[#DC2626]">
           <AlertTriangle size={13} /> {alerts} alertes
@@ -2522,12 +2495,7 @@ function MerchantCards({
   return (
     <div className="animate-fade-up space-y-3">
       <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-[15px] font-bold text-[#21152C]">Cartes PAYZIK</h2>
-          <p className="text-[10.5px] text-[#81748A]">
-            Rechargeables · QR unique · solde en direct
-          </p>
-        </div>
+        <h2 className="text-[15px] font-bold text-[#21152C]">Cartes PAYZIK</h2>
         <span className="flex items-center gap-1 rounded-md bg-[#F7F1FB] px-2 py-1 text-[10px] font-semibold text-[#81748A]">
           <Wallet size={12} /> {store.cards.length}
         </span>
@@ -2662,7 +2630,7 @@ function NewCardSheet({
         autoFocus
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Nom du client (ex. Khadija)"
+        placeholder="Nom du client"
         className="h-10 w-full rounded-xl border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[12px] outline-none focus:border-[#E91E83]"
       />
       <input
@@ -3055,9 +3023,7 @@ function Bilan({ store }: { store: StoreType }) {
       <Pane className="p-4">
         <h3 className="text-[13px] font-bold text-[#21152C]">Top produits</h3>
         {top.length === 0 ? (
-          <p className="mt-2 text-[11.5px] text-[#81748A]">
-            Encaisse une vente pour voir tes meilleurs produits.
-          </p>
+          <p className="mt-2 text-[11.5px] text-[#81748A]">Aucune vente.</p>
         ) : (
           <div className="mt-2 space-y-2">
             {top.map(([name, qty], i) => (

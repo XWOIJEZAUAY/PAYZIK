@@ -116,13 +116,13 @@ export function MerchantRecharges({ notify }: { notify: (m: string) => void }) {
         <input
           value={newShopName}
           onChange={(e) => setNewShopName(e.target.value)}
-          placeholder="Nom de la boutique (ex. Hanout Al Baraka)"
+          placeholder="Nom de la boutique"
           className="h-10 w-full rounded-xl border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[12px] outline-none focus:border-[#E91E83]"
         />
         <button
           disabled={creating || !newShopName.trim()}
           onClick={() => void create()}
-          className="w-full rounded-xl bg-[#E91E83] py-2.5 text-[12px] font-bold text-white disabled:opacity-40"
+          className="h-11 w-full rounded-xl bg-[#E91E83] text-[15px] font-semibold text-white disabled:opacity-40"
         >
           {creating ? "Création…" : "Créer ma boutique"}
         </button>

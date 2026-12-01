@@ -339,7 +339,7 @@ export function ClientCatalog({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Chercher un produit (lait, pain…)"
+            placeholder="Rechercher un produit"
             className="h-9 w-full rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] pl-8 pr-2.5 text-[11px] outline-none focus:border-[#E91E83]"
           />
         </div>
@@ -371,7 +371,7 @@ export function ClientCatalog({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[12px] font-bold text-[#21152C]">{p.name}</span>
                   <span className="block truncate text-[10px] text-[#81748A]">
-                    {shopName(p.shop_id ?? "")} · stock {p.stock}
+                    {shopName(p.shop_id ?? "")} · {p.stock} en stock
                   </span>
                 </span>
                 <span className="font-mono text-[11px] font-bold text-[#E91E83]">{fmtDh(p.price_dh)}</span>
@@ -386,7 +386,7 @@ export function ClientCatalog({
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E91E83] text-white">
             <Bot size={14} />
           </span>
-          <p className="text-[12px] font-bold text-[#21152C]">Message</p>
+          <p className="text-[12px] font-bold text-[#21152C]">Commander</p>
           <Sparkles size={13} className="ml-auto text-[#8136A8]" />
         </div>
         <div className="max-h-56 space-y-2 overflow-y-auto scrollbar-thin p-2.5">
@@ -420,7 +420,7 @@ export function ClientCatalog({
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") void send(); }}
-            placeholder="2 lait et 1 pain…"
+            placeholder="Ta commande"
             className="h-9 min-w-0 flex-1 rounded-lg border border-[#E9DDF2] bg-[#FDF9FE] px-2.5 text-[11px] outline-none focus:border-[#E91E83]"
           />
           <button

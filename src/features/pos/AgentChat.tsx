@@ -164,7 +164,7 @@ export function AgentChat({
           kind: "error",
           text: aiAvailable()
             ? aiFailureMessage()
-            : "L'IA est momentanément indisponible — écris ta commande (ex. « jouj Sidi Ali ») ou réessaie.",
+            : "L'IA est momentanément indisponible. Réessaie.",
         });
         setPhase("idle");
         return;
@@ -281,7 +281,7 @@ export function AgentChat({
           kind: "error",
           text: aiAvailable()
             ? "Ce navigateur ne supporte pas la dictée — utilise Chrome, ou écris la commande."
-            : "L'IA est momentanément indisponible — écris ta commande (ex. « jouj Sidi Ali ») ou réessaie.",
+            : "L'IA est momentanément indisponible. Réessaie.",
         });
     } catch {
       say({
@@ -346,11 +346,7 @@ export function AgentChat({
               Salam ! Ta caisse est prête.
             </h1>
             <p className="mt-4 max-w-xl text-[15px] font-medium leading-relaxed text-slate-500">
-              Parle en darija ou écris ta commande — PAYZIK prépare le ticket, tu
-              valides, tu encaisses.
-            </p>
-            <p className="mt-8 text-[11px] font-bold uppercase tracking-[0.25em] text-teal-deep">
-              Voix · Texte · Scan
+              Parle ou écris ta commande.
             </p>
           </div>
         )}

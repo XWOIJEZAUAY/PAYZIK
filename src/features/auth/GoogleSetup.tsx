@@ -210,7 +210,7 @@ export function GoogleSetup({
         <button
           onClick={() => (step < total ? next() : void submit())}
           disabled={busy || (step === 1 && !role)}
-          className="w-full rounded-xl bg-[#E91E83] py-3 text-[12px] font-bold text-white disabled:opacity-40"
+          className="w-full rounded-xl bg-[#E91E83] py-3 text-[15px] font-semibold text-white disabled:opacity-40"
         >
           {busy ? "Un instant…" : step < total ? "Continuer" : "Terminer"}
         </button>

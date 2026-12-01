@@ -66,13 +66,13 @@ export function ClientCardSheet({
         <div className="min-w-0 flex-1">
           <p className="text-[11.5px] font-bold text-[#21152C]">Paiement par code</p>
           <p className="mt-0.5 font-mono text-[10.5px] text-[#81748A]">{card.code}</p>
-          <p className="mt-1 text-[10px] text-[#81748A]">Le commerçant scanne ou saisit ce code.</p>
+
         </div>
       </div>
 
       <button
         onClick={() => { onClose(); onRecharge(); }}
-        className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#E91E83] text-[11px] font-bold text-white"
+        className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E91E83] text-[15px] font-semibold text-white"
       >
         <Plus size={14} /> Recharger la carte
       </button>

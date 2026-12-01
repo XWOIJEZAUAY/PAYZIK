@@ -75,7 +75,7 @@ export function CloudRechargePanel({
   return (
     <div className="space-y-2.5">
       <div className="rounded-xl border border-[#E9DDF2] bg-white p-3.5">
-        <h3 className="text-[12.5px] font-bold text-[#21152C]">Recharge</h3>
+        <h3 className="text-[12.5px] font-bold text-[#21152C]">Recharger</h3>
         {error && (
           <p className="mt-2 rounded-lg bg-rose-50 px-2 py-1.5 text-[10.5px] font-semibold text-rose-600">{error}</p>
         )}
@@ -115,7 +115,7 @@ export function CloudRechargePanel({
         <button
           disabled={!shopId || typeof amount !== "number" || amount <= 0 || sending}
           onClick={() => void sendRequest()}
-          className="mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#E91E83] text-[11px] font-bold text-white disabled:opacity-40"
+          className="mt-2.5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E91E83] text-[15px] font-semibold text-white disabled:opacity-40"
         >
           <Plus size={14} /> {sending ? "Envoi…" : "Demander la recharge"}
         </button>

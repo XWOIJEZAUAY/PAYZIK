@@ -52,14 +52,6 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
   }, [mode]);
 
   const totalSteps = role === "merchant" ? 4 : 3;
-  const stepTitle =
-    signupStep === 1
-      ? `1/${totalSteps} · Créer le compte`
-      : signupStep === 2
-        ? `2/${totalSteps} · Informations`
-        : signupStep === 3
-          ? `3/${totalSteps} · Localisation`
-          : `${totalSteps}/${totalSteps} · Publication`;
 
   const shopInput = (): ShopOnboarding | undefined =>
     role === "merchant" && shopName.trim()
@@ -196,24 +188,22 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-      <Card className="w-full max-w-sm space-y-4 p-6">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <Card className="w-full max-w-[380px] space-y-4 p-5">
         <div className="text-center">
-          <h1 className="text-2xl font-black text-ink">PAYZIK</h1>
-          <p className="text-sm text-slate-400">
-            {mode === "login" ? "Connexion" : role === "merchant" ? "Compte boutique" : "Compte utilisateur"}
+          <h1 className="text-[24px] font-black text-ink">PAYZIK</h1>
+          <p className="text-[12px] text-[#81748A]">
+            {mode === "login" ? "Connexion" : role === "merchant" ? "Compte boutique" : "Compte client"}
           </p>
         </div>
 
         {confirmSent && (
           <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             <p className="text-center">
-              ✉️ Confirme l'email envoyé à <strong>{email}</strong>.
+              Confirme l'email envoyé à <strong>{email}</strong>.
             </p>
             <p className="text-center text-xs">
-              {role === "merchant"
-                ? "Clique sur le lien du mail : la connexion et la création de la boutique se font automatiquement. Aucun code ni nouveau mot de passe à saisir."
-                : "Clique sur le lien du mail : la connexion à ton compte utilisateur se fait automatiquement. Aucun code à saisir."}
+              Ouvre le lien reçu : la connexion est automatique.
             </p>
           </div>
         )}
@@ -225,7 +215,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               "flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-all " +
               (mode === "login"
                 ? "border-brand bg-brand text-white"
-                : "bg-white text-slate-500 hover:bg-slate-50")
+                : "bg-white text-[#51206F] hover:bg-[#F7F1FB]")
             }
           >
             <LogIn size={14} className="mr-1 inline" /> Se connecter
@@ -236,7 +226,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               "flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-all " +
               (mode === "signup"
                 ? "border-brand bg-brand text-white"
-                : "bg-white text-slate-500 hover:bg-slate-50")
+                : "bg-white text-[#51206F] hover:bg-[#F7F1FB]")
             }
           >
             <UserPlus size={14} className="mr-1 inline" /> Créer un compte
@@ -245,45 +235,26 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
 
         {mode === "signup" && (
           <div className="space-y-3">
-            <div className="rounded-xl bg-[#FDF9FE] px-3 py-2 text-[11px] font-bold text-[#8136A8]">
-              {stepTitle}
-              {accountCreated && (
-                <span className="ml-1 font-normal text-[#81748A]">· compte créé</span>
-              )}
+            <div className="flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F1E5FA]">
+                <div
+                  className="h-full rounded-full bg-[#E91E83] transition-all"
+                  style={{ width: `${(signupStep / totalSteps) * 100}%` }}
+                />
+              </div>
+              <span className="text-[10px] font-semibold text-[#81748A]">
+                {signupStep}/{totalSteps}
+              </span>
             </div>
 
             {signupStep === 2 && (
               <>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setRole("customer")}
-                    className={
-                      "flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-all " +
-                      (role === "customer"
-                        ? "border-brand bg-brand text-white"
-                        : "bg-white text-slate-500 hover:bg-slate-50")
-                    }
-                  >
-                    <Wallet size={14} className="mr-1 inline" /> Utilisateur
-                  </button>
-                  <button
-                    onClick={() => setRole("merchant")}
-                    className={
-                      "flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-all " +
-                      (role === "merchant"
-                        ? "border-brand bg-brand text-white"
-                        : "bg-white text-slate-500 hover:bg-slate-50")
-                    }
-                  >
-                    <Store size={14} className="mr-1 inline" /> Commerçant
-                  </button>
-                </div>
                 <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom complet *" />
                 <Input value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} placeholder="Téléphone *" />
                 {role === "merchant" && (
                   <>
                     <PlanPicker premium={premium} onChange={setPremium} />
-                    <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Responsable commercial" />
+                    <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Responsable boutique" />
                     <Input value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="Nom de la boutique *" />
                   </>
                 )}
@@ -310,8 +281,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
                     className="mt-0.5 accent-[#E91E83]"
                   />
                   <span>
-                    <strong>Publier la boutique</strong> — visible uniquement si la position est définie.
-                    Décoche pour enregistrer un brouillon.
+                    <strong>Publier la boutique</strong> — décoche pour garder en brouillon.
                   </span>
                 </label>
                 <Input value={shopPhone} onChange={(e) => setShopPhone(e.target.value)} placeholder="Téléphone de la boutique" />
@@ -347,11 +317,55 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
 
         {!(mode === "signup" && signupStep > 1) && (
           <>
+            {mode === "signup" && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRole("customer")}
+                  className={
+                    "flex items-center justify-center rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-all " +
+                    (role === "customer"
+                      ? "border-transparent bg-[#E91E83] text-white"
+                      : "border-[#E9DDF2] bg-white text-[#81748A]")
+                  }
+                >
+                  <Wallet size={15} className="mr-1.5" /> Client
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole("merchant")}
+                  className={
+                    "flex items-center justify-center rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition-all " +
+                    (role === "merchant"
+                      ? "border-transparent bg-[#E91E83] text-white"
+                      : "border-[#E9DDF2] bg-white text-[#81748A]")
+                  }
+                >
+                  <Store size={15} className="mr-1.5" /> Commerçant
+                </button>
+              </div>
+            )}
+
+            <Input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
+              autoComplete="email"
+            />
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mot de passe"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+            />
+
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-slate-200" />
               </div>
-              <div className="relative flex justify-center text-[10px] uppercase tracking-wider text-slate-400">
+              <div className="relative flex justify-center text-[10px] uppercase tracking-wider text-[#81748A]">
                 <span className="bg-white px-2">ou</span>
               </div>
             </div>
@@ -364,7 +378,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
                 if (!res.ok) setError(res.error ?? "Google non disponible (configure Supabase)");
               }}
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E9DDF2] bg-white px-3 py-2.5 text-sm font-semibold text-[#51206F] transition-colors hover:bg-[#F7F1FB] disabled:opacity-50"
             >
               <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
                 <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -374,19 +388,6 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
               </svg>
               Continuer avec Google
             </button>
-
-            <Input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-            />
-            <Input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mot de passe"
-            />
           </>
         )}
         {mode === "login" && (

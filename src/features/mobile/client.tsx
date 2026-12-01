@@ -11,7 +11,6 @@ import {
   CreditCard,
   Eye,
   EyeOff,
-  Gift,
   Heart,
   MapPin,
   QrCode,
@@ -28,7 +27,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import QRCode from "qrcode";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   listPublicMapShops,
@@ -45,7 +44,7 @@ import { listActiveOffers, type ShopOffer } from "../../services/backend/payzikO
 import { listPartnerAds, type PartnerAd } from "../../services/backend/payzikPartnerAds";
 import type { Ad } from "../../types";
 import { fmtDh } from "../../lib/format";
-import { cardQrPayload } from "../../lib/wallet";
+
 import { getSupabaseClient, type Profile } from "../../services/auth";
 import type { Establishment } from "../../types";
 import { useShopRatings } from "../../state/shopRatings";
@@ -77,6 +76,11 @@ export const CLIENT_TABS: { id: ClientTab; label: string; icon: typeof Wallet }[
   { id: "shops", label: "Boutiques", icon: Store },
   { id: "profil", label: "Profil", icon: UserRound },
 ];
+
+/** Masque les suffixes techniques générés automatiquement (ex. « Boutique A mwxkf2t49gohq »). */
+export function displayShopName(name: string) {
+  return name.replace(/\s+[a-z0-9]*\d[a-z0-9]{6,}$/i, "").trim() || name;
+}
 
 type RealNetwork = {
   shops: Establishment[];
@@ -245,6 +249,7 @@ export function ClientSpace({
   return (
     <>
       <ClientHeader
+        tab={tab}
         name={name}
         offersCount={network.offers.length}
         notificationCount={notificationCount}
@@ -256,8 +261,6 @@ export function ClientSpace({
         {tab === "home" && (
           <ClientHome
             card={card}
-            name={name}
-            userId={user.id}
             onScan={() => setScan(true)}
             onRecharge={() => setTab("card")}
             onCard={() => setTab("card")}
@@ -363,6 +366,7 @@ export function ClientSpace({
 /* ------------------------------------------------------------------ */
 
 function ClientHeader({
+  tab,
   name,
   offersCount,
   notificationCount,
@@ -370,6 +374,7 @@ function ClientHeader({
   onBell,
   image,
 }: {
+  tab: string;
   name: string;
   offersCount: number;
   notificationCount: number;
@@ -378,39 +383,58 @@ function ClientHeader({
   image?: string | null;
 }) {
   const first = name.trim().split(/\s+/)[0] || "Client";
-  return (
-    <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#E91E83] via-[#D41874] to-[#8136A8] px-4 pb-8 pt-[calc(env(safe-area-inset-top)+14px)] text-white">
-      <span className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10" />
-      <span className="pointer-events-none absolute -bottom-20 left-10 h-36 w-36 rounded-full bg-white/10" />
-      <div className="relative flex items-center gap-2.5">
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/70">PAYZIK</p>
-          <p className="mt-0.5 truncate text-[17px] font-bold leading-tight">Bonjour, {first} 👋</p>
-          <p className="text-[10.5px] text-white/70">Votre vie, vos paiements</p>
+  const title = tab === "card" ? "Carte" : tab === "shops" || tab === "catalog" ? "Boutiques" : "PAYZIK";
+
+  if (tab !== "home") {
+    return (
+      <header className="sticky top-0 z-20 shrink-0 border-b border-[#E9DDF2] bg-white/95 px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+10px)] backdrop-blur">
+        <div className="flex items-center gap-2">
+          <h1 className="min-w-0 flex-1 truncate text-[18px] font-bold text-[#21152C]">{title}</h1>
+          <button
+            onClick={onBell}
+            aria-label="Notifications et activités"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#51206F] active:scale-95"
+          >
+            <Bell size={19} />
+            {(notificationCount > 0 || offersCount > 0) && (
+              <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-[#E91E83] ring-2 ring-white" />
+            )}
+          </button>
+          <button
+            onClick={onProfile}
+            aria-label="Mon profil"
+            className="rounded-full active:scale-95"
+          >
+            <Avatar name={name} image={image} size={32} />
+          </button>
         </div>
+      </header>
+    );
+  }
+
+  return (
+    <header className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#E91E83] via-[#D41874] to-[#8136A8] px-4 pb-5 pt-[calc(env(safe-area-inset-top)+12px)] text-white">
+      <span className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10" />
+      <div className="relative flex items-center gap-2.5">
+        <p className="min-w-0 flex-1 truncate text-[17px] font-semibold leading-tight">
+          Bonjour, {first}
+        </p>
         <button
           onClick={onBell}
           aria-label="Notifications et activités"
-          className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur active:scale-95"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur active:scale-95"
         >
           <Bell size={18} />
           {(notificationCount > 0 || offersCount > 0) && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
-              {notificationCount > 0 ? Math.min(notificationCount, 99) : ""}
-            </span>
+            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-white ring-2 ring-[#E91E83]" />
           )}
         </button>
         <button
           onClick={onProfile}
-          aria-label="Mon profil et notifications"
+          aria-label="Mon profil"
           className="relative rounded-full ring-2 ring-white/60 active:scale-95"
         >
-          <Avatar name={name} image={image} size={38} />
-          {notificationCount > 0 && (
-            <span className="absolute -bottom-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#059669] px-1 text-[9px] font-bold text-white ring-2 ring-white">
-              {Math.min(notificationCount, 99)}
-            </span>
-          )}
+          <Avatar name={name} image={image} size={34} />
         </button>
       </div>
     </header>
@@ -423,8 +447,6 @@ function ClientHeader({
 
 function ClientHome({
   card,
-  name,
-  userId,
   onScan,
   onRecharge,
   onCard,
@@ -442,8 +464,6 @@ function ClientHome({
   onHidePartnerAd,
 }: {
   card: PayzikCard | null;
-  name: string;
-  userId: string;
   onScan: () => void;
   onRecharge: () => void;
   onCard: () => void;
@@ -466,65 +486,39 @@ function ClientHome({
   const partnerAd = partnerAds.find((a) => a.id !== hiddenPartnerAd);
 
   return (
-    <div className="animate-fade-up -mt-6 space-y-4 pb-2">
-      {/* Carte portefeuille — élément principal de l'accueil */}
+    <div className="animate-fade-up -mt-4 space-y-4 pb-2">
+      {/* Solde — une seule carte, une seule action QR */}
       <section className="rounded-[24px] bg-white p-4 shadow-card">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-wide text-[#81748A]">
-              Mon portefeuille PAYZIK
-            </p>
-            <button onClick={onQr} className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#E91E83]">
-              {card?.code ?? "Carte PAYZIK"} <ChevronRight size={12} />
-            </button>
-          </div>
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E91E83] to-[#8136A8] text-white shadow-sm">
-            <Wallet size={19} />
-          </span>
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] font-semibold text-[#81748A]">Solde disponible</p>
+          <button
+            onClick={onQr}
+            className="flex items-center gap-1.5 rounded-full bg-[#FCEAF4] px-3 py-1.5 text-[11px] font-semibold text-[#E91E83] active:scale-95"
+          >
+            <QrCode size={13} /> Mon QR
+          </button>
         </div>
 
-        <div className="mt-2 flex items-end gap-2">
-          <p className="font-mono text-[30px] font-extrabold leading-none tracking-tight text-[#21152C]">
+        <div className="mt-1 flex items-end gap-2">
+          <p className="font-mono text-[32px] font-extrabold leading-none tracking-tight text-[#21152C]">
             {hidden ? "•••• DH" : fmtDh(card?.balance_dh ?? 0)}
           </p>
           <button
             onClick={() => setHidden((h) => !h)}
             aria-label={hidden ? "Afficher le solde" : "Masquer le solde"}
-            className="mb-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-[#F1E5FA] text-[#8136A8] active:scale-95"
+            className="mb-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#F1E5FA] text-[#8136A8] active:scale-95"
           >
-            {hidden ? <EyeOff size={15} /> : <Eye size={15} />}
+            {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
           </button>
         </div>
-        <p className="mt-1 text-[10.5px] text-[#81748A]">Solde disponible sur votre carte</p>
 
-        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#FCEAF4] to-[#F1E5FA] p-3">
-          <button
-            onClick={onCard}
-            className="relative aspect-[1.6/1] w-[112px] shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-[#51206F] via-[#8136A8] to-[#E91E83] p-2 text-left text-white shadow-sm active:scale-[.98]"
-            aria-label="Voir ma carte digitale"
-          >
-            <span className="text-[7px] font-black tracking-[0.2em] text-white/80">PAYZIK</span>
-            <CreditCard size={14} className="mt-1.5 text-white/90" />
-            <span className="absolute bottom-2 left-2 truncate font-mono text-[8px] text-white/80">
-              {card?.code ?? "—"}
-            </span>
-          </button>
-          <button
-            onClick={onQr}
-            className="hidden shrink-0 active:scale-95 min-[360px]:block"
-            aria-label="Afficher mon QR"
-          >
-            <MiniQr payload={card ? cardQrPayload({ ...card, ownerId: userId, ownerName: name }) : ""} />
-          </button>
-          <div className="min-w-0 flex-1">
-            <Btn variant="soft" className="w-full !text-[11px]" onClick={onQr}>
-              <QrCode size={14} /> Voir mon QR
-            </Btn>
-            <p className="mt-1 truncate text-[9.5px] leading-tight text-[#81748A]">
-              Présentez-le en caisse
-            </p>
-          </div>
-        </div>
+        <button
+          onClick={onCard}
+          className="mt-1.5 flex items-center gap-1 font-mono text-[10.5px] text-[#81748A] active:opacity-70"
+          aria-label="Ouvrir ma carte"
+        >
+          <CreditCard size={12} /> {card?.code ?? "Carte PAYZIK"} <ChevronRight size={12} />
+        </button>
 
         <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#E9DDF2] pt-3">
           <button onClick={onHistory} className="text-left">
@@ -539,16 +533,16 @@ function ClientHome({
       </section>
 
       {/* Trois actions rapides */}
-      <section className="grid grid-cols-3 gap-2">
+      <section className="grid grid-cols-4 gap-2">
         <Quick icon={ScanLine} label="Payer" onClick={onScan} />
         <Quick icon={ArrowDownToLine} label="Recevoir" onClick={onQr} />
+        <Quick icon={Wallet} label="Recharger" onClick={onRecharge} />
         <Quick icon={Store} label="Boutiques" onClick={onShops} />
       </section>
 
-      {/* Cartes de fidélité réelles */}
-      <section className="space-y-2">
-        <SectionHead title="Mes cartes de fidélité" action="Voir tout" onAction={onShops} />
-        {loyalty.length > 0 ? (
+      {loyalty.length > 0 && (
+        <section className="space-y-2">
+          <SectionHead title="Mes cartes de fidélité" action="Voir tout" onAction={onShops} />
           <div className="scrollbar-thin -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
             {loyalty.map((s, i) => (
               <button
@@ -564,38 +558,13 @@ function ClientHome({
                 style={{ animationDelay: `${i * 45}ms`, animationFillMode: "both" }}
               >
                 <Heart size={15} className="text-white/80" />
-                <p className="mt-2 truncate text-[12px] font-bold">{s.name}</p>
+                <p className="mt-2 truncate text-[12px] font-bold">{displayShopName(s.name)}</p>
                 <p className="truncate text-[9.5px] text-white/80">{s.promo}</p>
               </button>
             ))}
           </div>
-        ) : (
-          <button
-            onClick={onShops}
-            className="flex w-full items-center gap-2 rounded-2xl border border-dashed border-[#E9DDF2] bg-white px-3 py-3 text-left text-[11px] text-[#81748A]"
-          >
-            <Gift size={16} className="text-[#E91E83]" />
-            Les cartes de fidélité des boutiques du réseau apparaîtront ici.
-          </button>
-        )}
-      </section>
-
-      {/* Promotion */}
-      <button
-        onClick={onShops}
-        className="flex w-full items-center gap-3 rounded-[22px] bg-gradient-to-br from-[#FCEAF4] to-[#F1E5FA] p-4 text-left active:scale-[.99]"
-      >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#E91E83] shadow-sm">
-          <ShoppingBag size={22} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-bold text-[#21152C]">Découvrez nos offres spéciales !</span>
-          <span className="mt-0.5 block text-[10.5px] text-[#81748A]">Les promotions des boutiques partenaires</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#E91E83] px-3 py-2 text-[10px] font-bold text-white">
-          Voir les offres <ArrowRight size={11} />
-        </span>
-      </button>
+        </section>
+      )}
 
       {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
       {partnerAd && (
@@ -622,7 +591,7 @@ function ClientHome({
 
       {/* Boutiques */}
       <section className="space-y-2">
-        <SectionHead title="Boutiques" action="Tout voir" onAction={onShops} />
+        <SectionHead title="Boutiques" action="Voir tout" onAction={onShops} />
         {nearby.map((e) => (
           <ShopRow
             key={e.id}
@@ -634,46 +603,15 @@ function ClientHome({
       </section>
 
       <button
-        onClick={onRecharge}
-        className="w-full rounded-2xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8] active:scale-[.99]"
-      >
-        Recharger ma carte
-      </button>
-      <button
         onClick={onAgent}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[#E9DDF2] bg-white py-2.5 text-[11px] font-bold text-[#8136A8] active:scale-[.99]"
       >
-        <Sparkles size={14} /> Agent IA — vocal et écrit
+        <Sparkles size={14} /> Assistant
       </button>
     </div>
   );
 }
 
-/** QR personnel réel, généré depuis la carte (jamais une image statique). */
-function MiniQr({ payload }: { payload: string }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let alive = true;
-    if (!payload) return;
-    QRCode.toDataURL(payload, {
-      margin: 0,
-      width: 96,
-      color: { dark: "#51206F", light: "#FFFFFF" },
-    })
-      .then((u) => { if (alive) setUrl(u); })
-      .catch(() => { if (alive) setUrl(""); });
-    return () => { alive = false; };
-  }, [payload]);
-  return (
-    <span className="flex h-[60px] w-[60px] items-center justify-center overflow-hidden rounded-xl border border-[#E9DDF2] bg-white">
-      {url ? (
-        <img src={url} alt="QR de votre carte PAYZIK" className="h-full w-full object-contain" />
-      ) : (
-        <QrCode size={26} className="text-[#A08BAE]" />
-      )}
-    </span>
-  );
-}
 
 function Quick({
   icon: Icon,
@@ -759,10 +697,12 @@ function ShopRow({
         <Icon size={17} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12.5px] font-bold text-[#21152C]">{e.name}</p>
-        <p className="flex items-center gap-1 text-[10px] text-[#81748A]">
-          <MapPin size={10} /> {e.district}
-        </p>
+        <p className="truncate text-[12.5px] font-bold text-[#21152C]">{displayShopName(e.name)}</p>
+        {e.district ? (
+          <p className="flex items-center gap-1 text-[10px] text-[#81748A]">
+            <MapPin size={10} /> {e.district}
+          </p>
+        ) : null}
         <div className="mt-0.5">
           <RatingStars value={e.rating} onRate={onRate} small />
         </div>
@@ -830,60 +770,34 @@ function ClientCard({
             <p className="text-[9px] uppercase tracking-wider text-white/60">Solde</p>
             <p className="font-mono text-[18px] font-bold">{fmtDh(card?.balance_dh ?? 0)}</p>
           </div>
-          <p className="text-[10px] text-white/70">Une seule carte</p>
+
         </div>
       </div>
+
+      <Btn variant="primary" className="h-12 w-full" onClick={onQr}>
+        <QrCode size={17} /> Afficher mon QR
+      </Btn>
+      <button
+        onClick={onHistory}
+        className="w-full py-1 text-center text-[12px] font-semibold text-[#8136A8] active:opacity-70"
+      >
+        Voir mes transactions
+      </button>
 
       <div className="grid grid-cols-2 gap-2">
-        <button
-          onClick={onQr}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E91E83] bg-[#F1E5FA] text-[11px] font-bold text-[#E91E83]"
-        >
-          <QrCode size={14} /> Afficher mon QR
-        </button>
-        <button
-          onClick={onHistory}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-xl border border-[#E9DDF2] bg-white text-[11px] font-bold text-[#8136A8]"
-        >
-          <ReceiptText size={14} /> Mes transactions
-        </button>
-      </div>
-
-      <Pane className="p-3.5">
-        <h2 className="text-[12px] font-bold text-[#21152C]">Portefeuille</h2>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-[#FDF9FE] p-2 text-center">
-            <p className="text-[9px] text-[#81748A]">Solde</p>
-            <p className="font-mono text-[12px] font-bold text-[#21152C]">
-              {fmtDh(card?.balance_dh ?? 0)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#F1E5FA] p-2 text-center">
-            <p className="text-[9px] text-[#E91E83]">Dépensé</p>
-            <p className="font-mono text-[12px] font-bold text-[#E91E83]">
-              {fmtDh(spending.spentMonth)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-[#FDF9FE] p-2 text-center">
-            <p className="text-[9px] text-[#81748A]">Rechargé</p>
-            <p className="font-mono text-[12px] font-bold text-[#21152C]">
-              {fmtDh(spending.toppedAll)}
-            </p>
-          </div>
+        <div className="rounded-2xl bg-white p-3 text-center shadow-sm">
+          <p className="text-[10px] text-[#81748A]">Dépensé ce mois</p>
+          <p className="mt-0.5 font-mono text-[15px] font-bold text-[#21152C]">
+            {fmtDh(spending.spentMonth)}
+          </p>
         </div>
-        {spending.recent.length > 0 && (
-          <div className="mt-2 space-y-1 border-t border-[#F7F1FB] pt-2">
-            {spending.recent.slice(0, 3).map((t) => (
-              <div key={t.id} className="flex items-center justify-between text-[10.5px]">
-                <span className="truncate text-[#81748A]">
-                  {t.description || "Paiement"} · {new Date(t.createdAt).toLocaleDateString("fr-MA")}
-                </span>
-                <span className="font-mono font-bold text-[#21152C]">-{fmtDh(t.amount)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Pane>
+        <div className="rounded-2xl bg-white p-3 text-center shadow-sm">
+          <p className="text-[10px] text-[#81748A]">Rechargé</p>
+          <p className="mt-0.5 font-mono text-[15px] font-bold text-[#8136A8]">
+            {fmtDh(spending.toppedAll)}
+          </p>
+        </div>
+      </div>
 
       <CloudRechargePanel card={card} onNotice={notify} onRefresh={onRefresh} />
     </div>
@@ -980,7 +894,7 @@ function ClientShops({
         const rated = ratedById.get(s.id);
         const establishment: Establishment = {
           id: s.id,
-          name: s.shop_name,
+          name: displayShopName(s.shop_name),
           kind: "hanout",
           city: s.city ?? "",
           district: s.neighbourhood || s.address || "",
@@ -1005,7 +919,7 @@ function ClientShops({
     () =>
       remote.filter(matchesFilters).map((s) => ({
         id: s.id,
-        name: s.shop_name,
+        name: displayShopName(s.shop_name),
         category: s.category,
         city: s.city,
         address: s.address,
@@ -1019,10 +933,6 @@ function ClientShops({
 
   return (
     <div className="animate-fade-up space-y-3">
-      <div className="pt-1">
-        <h1 className="text-[20px] font-extrabold leading-tight text-[#21152C]">Toutes les boutiques PAYZIK</h1>
-      </div>
-
       <div className="relative">
         <Search
           size={15}
@@ -1106,7 +1016,7 @@ function ClientShops({
         <Empty
           icon={<Store size={22} />}
           title="Aucune boutique publiée pour le moment"
-          hint="Les boutiques publiées apparaîtront ici, même sans position sur la carte."
+          hint="Aucune boutique publiée pour le moment."
         />
       )}
 
@@ -1151,9 +1061,11 @@ function ClientShops({
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-bold text-[#21152C]">{establishment.name}</span>
-                      <span className="block truncate text-[10px] text-[#81748A]">
-                        {[establishment.district, establishment.city].filter(Boolean).join(", ") || "Localisation non renseignée"}
-                      </span>
+                      {[establishment.district, establishment.city].filter(Boolean).length > 0 && (
+                        <span className="block truncate text-[10px] text-[#81748A]">
+                          {[establishment.district, establishment.city].filter(Boolean).join(", ")}
+                        </span>
+                      )}
                     </span>
                     <span className="text-[10px] font-bold text-[#E91E83]">Voir</span>
                   </button>
@@ -1197,6 +1109,7 @@ function ShopCard({
   onRate: (value: number) => void;
 }) {
   const Icon = KIND_ICON[e.kind];
+  const location = [e.district, e.city].filter(Boolean).join(", ");
   return (
     <div
       className="animate-fade-up overflow-hidden rounded-[20px] bg-white shadow-sm"
@@ -1204,11 +1117,11 @@ function ShopCard({
     >
       <button
         onClick={onCatalog}
-        aria-label={`Voir ${e.name}`}
+        aria-label={`Voir ${displayShopName(e.name)}`}
         className="relative block aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#FCEAF4] to-[#F1E5FA]"
       >
         {e.image ? (
-          <img src={e.image} alt={e.name} className="h-full w-full object-cover" loading="lazy" />
+          <img src={e.image} alt={displayShopName(e.name)} className="h-full w-full object-cover" loading="lazy" />
         ) : (
           <span className="flex h-full w-full items-center justify-center text-[#8136A8]">
             <Icon size={42} strokeWidth={1.4} />
@@ -1221,11 +1134,13 @@ function ShopCard({
         )}
       </button>
       <div className="p-2.5">
-        <p className="truncate text-[12px] font-bold text-[#21152C]">{e.name}</p>
-        <p className="mt-0.5 flex items-center gap-1 text-[9.5px] text-[#81748A]">
-          <MapPin size={10} className="shrink-0" />
-          <span className="truncate">{[e.district, e.city].filter(Boolean).join(", ") || "Localisation non renseignée"}</span>
-        </p>
+        <p className="truncate text-[12px] font-bold text-[#21152C]">{displayShopName(e.name)}</p>
+        {location && (
+          <p className="mt-0.5 flex items-center gap-1 text-[9.5px] text-[#81748A]">
+            <MapPin size={10} className="shrink-0" />
+            <span className="truncate">{location}</span>
+          </p>
+        )}
         <div className="mt-1">
           <RatingStars value={e.rating} onRate={onRate} small />
         </div>
@@ -1238,7 +1153,7 @@ function ShopCard({
           </button>
           <button
             onClick={onPay}
-            aria-label={`Payer chez ${e.name}`}
+            aria-label={`Payer chez ${displayShopName(e.name)}`}
             className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-[#E91E83] to-[#F43F9E] text-white shadow-sm active:scale-95"
           >
             <CreditCard size={13} />
@@ -1255,7 +1170,7 @@ function ShopCard({
 
 function txShopName(tx: { shopId: string | null }, shops: Establishment[]) {
   if (!tx.shopId) return "PAYZIK";
-  return shops.find((s) => s.id === tx.shopId)?.name ?? "Boutique du réseau";
+  return displayShopName(shops.find((s) => s.id === tx.shopId)?.name ?? "Boutique du réseau");
 }
 
 function TransactionRow({
@@ -1389,7 +1304,7 @@ function HistorySheet({
           <Empty
             icon={<ReceiptText size={22} />}
             title="Aucune opération"
-            hint="Vos paiements et commandes réels apparaîtront ici."
+            hint="Aucune activité pour le moment."
           />
         )}
       </div>

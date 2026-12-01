@@ -170,7 +170,7 @@ function ProductEditor({
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ex. : Sidi Ali 1.5L"
+              placeholder="Nom du produit"
               className="mt-1 h-10 w-full rounded-xl border bg-slate-50 px-3 text-sm outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
             />
           </label>
