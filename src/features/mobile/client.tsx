@@ -522,10 +522,9 @@ function ClientHome({
         {spending.recent.length > 0 ? (
           <button
             onClick={onHistory}
-            className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3 text-[12px] font-semibold text-[#21152C] shadow-sm active:scale-[.99]"
+            className="flex h-12 w-full items-center justify-center rounded-2xl bg-[#51206F] px-4 text-[12px] font-semibold text-white shadow-sm active:scale-[.99]"
           >
-            <span>Voir l'historique</span>
-            <span className="text-[#81748A]">{spending.recent.length} opération{spending.recent.length > 1 ? "s" : ""}</span>
+            Voir l'historique
           </button>
         ) : (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
@@ -537,10 +536,9 @@ function ClientHome({
 
       <button
         onClick={onShops}
-        className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3 text-[12px] font-semibold text-[#21152C] shadow-sm active:scale-[.99]"
+        className="flex h-12 w-full items-center justify-center rounded-2xl bg-[#51206F] px-4 text-[12px] font-semibold text-white shadow-sm active:scale-[.99]"
       >
-        <span>Voir les boutiques</span>
-        <span className="text-[#81748A]">{shops.length}</span>
+        Voir les boutiques
       </button>
 
       <button
