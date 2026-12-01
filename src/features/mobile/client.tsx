@@ -576,11 +576,13 @@ function ClientHome({
       <section className="space-y-2">
         <SectionHead title="Dernières activités" action="Voir tout" onAction={onHistory} />
         {spending.recent.length > 0 ? (
-          <div className="space-y-1.5">
-            {spending.recent.slice(0, 3).map((t) => (
-              <TransactionRow key={t.id} tx={t} shops={shops} />
-            ))}
-          </div>
+          <button
+            onClick={onHistory}
+            className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3 text-[12px] font-semibold text-[#21152C] shadow-sm active:scale-[.99]"
+          >
+            <span>Voir l'historique</span>
+            <span className="text-[#81748A]">{spending.recent.length} opération{spending.recent.length > 1 ? "s" : ""}</span>
+          </button>
         ) : (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
             <ReceiptText size={16} className="text-[#8136A8]" />
