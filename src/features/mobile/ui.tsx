@@ -95,7 +95,7 @@ export function Btn({
     // Tertiaire : lien texte rose.
     tertiary: "text-[#E91E83] active:bg-[#FCEAF4]",
     // Alias conservés pour compatibilité.
-    soft: "bg-white text-[#51206F] border border-[#E9DDF2] active:bg-[#F7F1FB]",
+    soft: "bg-[#F1E5FA] text-[#E91E83] active:bg-[#E9DDF2]",
     ghost: "text-[#81748A] active:bg-[#F7F1FB]",
     // Sémantique (succès / erreur).
     green: "bg-[#059669] text-white active:bg-[#047857] shadow-sm",
