@@ -1359,7 +1359,7 @@ function Caisse({
               ref={inputRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="2 lait, 1 pain…"
+              placeholder="Ta commande"
               className="h-11 min-w-0 flex-1 rounded-xl border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[12px] outline-none focus:border-[#E91E83]"
             />
             <button
@@ -2656,7 +2656,7 @@ function NewCardSheet({
         autoFocus
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Nom du client (ex. Khadija)"
+        placeholder="Nom du client"
         className="h-10 w-full rounded-xl border border-[#E9DDF2] bg-[#FDF9FE] px-3 text-[12px] outline-none focus:border-[#E91E83]"
       />
       <input

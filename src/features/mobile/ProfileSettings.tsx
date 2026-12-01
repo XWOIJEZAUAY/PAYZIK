@@ -140,8 +140,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
             <ArrowLeft size={18} />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">Compte PAYZIK</p>
-            <p className="truncate text-[15px] font-bold text-slate-900">Mon profil</p>
+            <p className="truncate text-[18px] font-bold text-slate-900">Mon profil</p>
           </div>
         </div>
       </header>
@@ -213,13 +212,13 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
             </label>
             <Field label="Nom de la boutique" value={shopName} onChange={setShopName} />
             <ShopLocationFields value={shopLocation} onChange={setShopLocation} />
-            <Field label="Téléphone" value={shopPhone} onChange={setShopPhone} />
-            <Field label="Responsable" value={shopResponsible} onChange={setShopResponsible} />
+            <Field label="Téléphone boutique" value={shopPhone} onChange={setShopPhone} />
+            <Field label="Responsable boutique" value={shopResponsible} onChange={setShopResponsible} />
             {shop && !(shop.in_network && shop.is_active) && (
               <button
                 onClick={() => void save(true)}
                 disabled={busy || !hasValidLocation(shopLocation)}
-                className="flex h-10 w-full items-center justify-center rounded-xl bg-[#D91A73] text-[12px] font-bold text-white disabled:opacity-40"
+                className="flex h-11 w-full items-center justify-center rounded-xl bg-[#E91E83] text-[15px] font-semibold text-white disabled:opacity-40"
               >
                 Publier la boutique
               </button>
@@ -230,7 +229,7 @@ export function ProfileSettings({ user, onClose, onUpdated, onShopUpdated, onLog
         <button
           onClick={() => void save()}
           disabled={busy}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#8136A8] text-[13px] font-bold text-white disabled:opacity-50"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#E91E83] text-[15px] font-semibold text-white disabled:opacity-50"
         >
           <Save size={16} /> {busy ? "Enregistrement…" : "Enregistrer les modifications"}
         </button>

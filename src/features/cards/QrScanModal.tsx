@@ -147,7 +147,7 @@ export function QrScanModal({
         <input
           value={manual}
           onChange={(e) => setManual(e.target.value.toUpperCase())}
-          placeholder="Code carte (ex. PZK-A1B2-C3D4)"
+          placeholder="Code de la carte"
           className="tnum h-11 flex-1 rounded-xl border bg-slate-50 px-3 text-sm font-semibold outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
         />
         <Button
