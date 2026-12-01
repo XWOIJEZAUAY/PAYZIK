@@ -242,12 +242,7 @@ export function MerchantSpace({
         )}
       >
         {tab === "home" && (
-          <MerchantHome
-            store={store}
-            shopIds={shopIds}
-            setTab={setTab}
-            onNotifications={onOpenNotifications}
-          />
+          <MerchantHome store={store} shopIds={shopIds} setTab={setTab} />
         )}
         {tab === "caisse" && (
           <Caisse
@@ -293,12 +288,10 @@ function MerchantHome({
   store,
   shopIds,
   setTab,
-  onNotifications,
 }: {
   store: StoreType;
   shopIds: string[];
   setTab: (t: MerchantTab) => void;
-  onNotifications: () => void;
 }) {
   const [orders, setOrders] = useState<PrepOrder[]>([]);
 
@@ -442,9 +435,9 @@ function MerchantHome({
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-[13px] font-bold text-[#21152C]">Notifications</h2>
-          <button onClick={onNotifications} className="text-[10.5px] font-bold text-[#E91E83]">
-            Voir tout
+          <h2 className="text-[13px] font-bold text-[#21152C]">Activité</h2>
+          <button onClick={() => setTab("bilan")} className="text-[10.5px] font-bold text-[#E91E83]">
+            Tout voir
           </button>
         </div>
         {events.length ? (
@@ -470,17 +463,7 @@ function MerchantHome({
               </div>
             ))}
           </div>
-        ) : (
-          <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
-            <Bell size={16} className="text-[#E91E83]" />
-            Aucune notification pour le moment.
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-2">
-        <h2 className="text-[13px] font-bold text-[#21152C]">Dernières ventes</h2>
-        {store.sales.length ? (
+        ) : store.sales.length ? (
           <div className="space-y-1.5">
             {[...store.sales].reverse().slice(0, 3).map((s, i) => (
               <div
@@ -506,7 +489,7 @@ function MerchantHome({
         ) : (
           <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-3 text-[11px] text-[#81748A] shadow-sm">
             <Receipt size={16} className="text-[#8136A8]" />
-            Aucune vente pour le moment.
+            Aucune activité pour le moment.
           </div>
         )}
       </section>
@@ -746,8 +729,7 @@ function MerchantHeader({
           <Avatar name={name} image={image} square />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/75">PAYZIK Business</p>
-          <p className="truncate text-[15px] font-bold leading-tight">{name}</p>
+          <p className="truncate text-[16px] font-semibold leading-tight">{name}</p>
           {city && <p className="truncate text-[10px] text-white/70">{city}</p>}
         </div>
         <button
