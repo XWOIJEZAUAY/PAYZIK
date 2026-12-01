@@ -32,6 +32,7 @@ export function CloudRechargePanel({
   const [shopId, setShopId] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
 
   const refreshRequests = async () => {
     const [s, r] = await Promise.all([listShops(), listRechargeRequests("client")]);
@@ -74,7 +75,16 @@ export function CloudRechargePanel({
 
   return (
     <div className="space-y-2.5">
-      <div className="rounded-xl border border-[#E9DDF2] bg-white p-3.5">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between rounded-xl border border-[#E9DDF2] bg-white px-3.5 py-2.5 text-[12px] font-semibold text-[#21152C] active:scale-[.99]"
+      >
+        <span>Recharger ma carte</span>
+        <span className="text-[#81748A]">{open ? "−" : "+"}</span>
+      </button>
+      {open && (
+        <>
+          <div className="rounded-xl border border-[#E9DDF2] bg-white p-3.5">
         <h3 className="text-[12.5px] font-bold text-[#21152C]">Recharger</h3>
         {error && (
           <p className="mt-2 rounded-lg bg-rose-50 px-2 py-1.5 text-[10.5px] font-semibold text-rose-600">{error}</p>
@@ -139,6 +149,8 @@ export function CloudRechargePanel({
           })}
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }
