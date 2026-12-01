@@ -36,7 +36,6 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
   const [profilePhone, setProfilePhone] = useState("");
   const [profileCity, setProfileCity] = useState("");
   const [profileAddress, setProfileAddress] = useState("");
-  const [responsible, setResponsible] = useState("");
   // Inscription en fiches séparées : compte, informations, localisation, publication.
   const [signupStep, setSignupStep] = useState(1);
   const [accountCreated, setAccountCreated] = useState(false);
@@ -77,7 +76,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
       phone: profilePhone.trim() || null,
       city: role === "merchant" ? shopLocation.city.trim() || null : profileCity.trim() || null,
       address: role === "merchant" ? shopLocation.address.trim() || null : profileAddress.trim() || null,
-      responsible: role === "merchant" ? responsible.trim() || name.trim() || null : null,
+      responsible: role === "merchant" ? name.trim() || null : null,
       shop: shopInput(),
     });
 
@@ -151,7 +150,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
       phone: profilePhone.trim() || null,
       city: role === "merchant" ? shopLocation.city.trim() || null : profileCity.trim() || null,
       address: role === "merchant" ? shopLocation.address.trim() || null : profileAddress.trim() || null,
-      responsible: role === "merchant" ? responsible.trim() || name.trim() || null : null,
+      responsible: role === "merchant" ? name.trim() || null : null,
       shop: shopInput(),
     });
     setBusy(false);
@@ -254,7 +253,6 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
                 {role === "merchant" && (
                   <>
                     <PlanPicker premium={premium} onChange={setPremium} />
-                    <Input value={responsible} onChange={(e) => setResponsible(e.target.value)} placeholder="Responsable boutique" />
                     <Input value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="Nom de la boutique *" />
                   </>
                 )}
