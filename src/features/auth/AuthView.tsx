@@ -412,7 +412,7 @@ export function AuthView({ onAuth }: { onAuth: (user: Profile) => void }) {
         {resetSent && otpMode === "reset" && (
           <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
             <p className="text-center">
-              ✉️ Un code de réinitialisation a été envoyé à <strong>{email}</strong>.
+              ✉️ Code envoyé à <strong>{email}</strong>.
             </p>
             <input
               value={otpCode}
