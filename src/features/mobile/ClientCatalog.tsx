@@ -161,6 +161,7 @@ export function ClientCatalog({
   const [q, setQ] = useState("");
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ordersOpen, setOrdersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [msgs, setMsgs] = useState<Msg[]>([
     { id: "welcome", role: "ai", text: "Dis-moi ce qu'il te faut." },
@@ -434,34 +435,42 @@ export function ClientCatalog({
       </section>
 
       <section className="rounded-xl border border-[#E9DDF2] bg-white p-3.5">
-        <h2 className="text-[12px] font-bold text-[#21152C]">Suivi des commandes</h2>
-        {orders.length === 0 ? (
-          <p className="mt-1.5 text-[10.5px] text-slate-500">Aucune commande.</p>
-        ) : (
-          <div className="mt-2 space-y-2">
-            {orders.map((o) => {
-              const s = STATUS[o.status];
-              const Icon = s.icon;
-              return (
-                <div key={o.id} className="rounded-xl border border-[#E9DDF2] p-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[11.5px] font-bold text-[#21152C]">
-                      {shopName(o.shop_id)}
-                    </span>
-                    <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${s.cls}`}>
-                      <Icon size={11} /> {s.label}
-                    </span>
+        <button
+          onClick={() => setOrdersOpen((v) => !v)}
+          className="flex w-full items-center justify-between"
+        >
+          <h2 className="text-[12px] font-bold text-[#21152C]">Suivi des commandes</h2>
+          <span className="text-[10px] text-[#81748A]">{orders.length}</span>
+        </button>
+        {ordersOpen && (
+          orders.length === 0 ? (
+            <p className="mt-1.5 text-[10.5px] text-slate-500">Aucune commande.</p>
+          ) : (
+            <div className="mt-2 space-y-2">
+              {orders.map((o) => {
+                const s = STATUS[o.status];
+                const Icon = s.icon;
+                return (
+                  <div key={o.id} className="rounded-xl border border-[#E9DDF2] p-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[11.5px] font-bold text-[#21152C]">
+                        {shopName(o.shop_id)}
+                      </span>
+                      <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${s.cls}`}>
+                        <Icon size={11} /> {s.label}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#81748A]">
+                      {o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}
+                    </p>
+                    <p className="mt-1 text-[9.5px] text-[#A08BAE]">
+                      {new Date(o.created_at).toLocaleString("fr-MA")}
+                    </p>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#81748A]">
-                    {o.items.map((i) => `${i.qty}× ${i.name}`).join(" · ")}
-                  </p>
-                  <p className="mt-1 text-[9.5px] text-[#A08BAE]">
-                    {new Date(o.created_at).toLocaleString("fr-MA")}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )
         )}
       </section>
     </div>
