@@ -473,6 +473,11 @@ function ClientHome({
 
   return (
     <div className="animate-fade-up -mt-4 space-y-4 pb-2">
+      {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
+      {partnerAd && (
+        <PartnerAdBanner ad={partnerAd} onHide={() => onHidePartnerAd(partnerAd.id)} />
+      )}
+
       {/* Trois actions rapides */}
       <section className="grid grid-cols-4 gap-2">
         <Quick icon={ScanLine} label="Payer" onClick={onScan} />
@@ -507,10 +512,6 @@ function ClientHome({
         </section>
       )}
 
-      {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
-      {partnerAd && (
-        <PartnerAdBanner ad={partnerAd} onHide={() => onHidePartnerAd(partnerAd.id)} />
-      )}
       <GoogleAdBanner />
 
       {/* Dernières activités */}
