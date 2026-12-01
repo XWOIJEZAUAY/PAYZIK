@@ -535,12 +535,11 @@ function MerchantClients({
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {[
-          { label: "Total des créances", value: fmtDh(totalDebt), tone: "bg-[#FCEAF4] text-[#E91E83]" },
-          { label: "Total remboursé", value: fmtDh(repaid), tone: "bg-[#EAF9F1] text-[#059669]" },
-          { label: "Clients débiteurs", value: String(debtors.length), tone: "bg-[#F1E5FA] text-[#8136A8]" },
-          { label: "Montant restant", value: fmtDh(totalDebt), tone: "bg-white text-[#51206F]" },
+          { label: "Créances", value: fmtDh(totalDebt), tone: "bg-[#FCEAF4] text-[#E91E83]" },
+          { label: "Remboursé", value: fmtDh(repaid), tone: "bg-[#EAF9F1] text-[#059669]" },
+          { label: "Débiteurs", value: String(debtors.length), tone: "bg-[#F1E5FA] text-[#8136A8]" },
         ].map((k, i) => (
           <div
             key={k.label}
@@ -2081,7 +2080,7 @@ function MerchantStock({
     <div className="animate-fade-up space-y-3">
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-[15px] font-bold text-[#21152C]">Catalogue de référence</h2>
+          <h2 className="text-[15px] font-bold text-[#21152C]">Catalogue</h2>
         </div>
         <span className="flex items-center gap-1 text-[11px] font-semibold text-[#DC2626]">
           <AlertTriangle size={13} /> {alerts} alertes
@@ -2498,12 +2497,7 @@ function MerchantCards({
   return (
     <div className="animate-fade-up space-y-3">
       <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-[15px] font-bold text-[#21152C]">Cartes PAYZIK</h2>
-          <p className="text-[10.5px] text-[#81748A]">
-            Rechargeables · QR unique · solde en direct
-          </p>
-        </div>
+        <h2 className="text-[15px] font-bold text-[#21152C]">Cartes PAYZIK</h2>
         <span className="flex items-center gap-1 rounded-md bg-[#F7F1FB] px-2 py-1 text-[10px] font-semibold text-[#81748A]">
           <Wallet size={12} /> {store.cards.length}
         </span>
@@ -3031,9 +3025,7 @@ function Bilan({ store }: { store: StoreType }) {
       <Pane className="p-4">
         <h3 className="text-[13px] font-bold text-[#21152C]">Top produits</h3>
         {top.length === 0 ? (
-          <p className="mt-2 text-[11.5px] text-[#81748A]">
-            Encaisse une vente pour voir tes meilleurs produits.
-          </p>
+          <p className="mt-2 text-[11.5px] text-[#81748A]">Aucune vente.</p>
         ) : (
           <div className="mt-2 space-y-2">
             {top.map(([name, qty], i) => (

@@ -11,7 +11,6 @@ import {
   CreditCard,
   Eye,
   EyeOff,
-  Gift,
   Heart,
   MapPin,
   QrCode,
@@ -541,10 +540,9 @@ function ClientHome({
         <Quick icon={Store} label="Boutiques" onClick={onShops} />
       </section>
 
-      {/* Cartes de fidélité réelles */}
-      <section className="space-y-2">
-        <SectionHead title="Mes cartes de fidélité" action="Voir tout" onAction={onShops} />
-        {loyalty.length > 0 ? (
+      {loyalty.length > 0 && (
+        <section className="space-y-2">
+          <SectionHead title="Mes cartes de fidélité" action="Voir tout" onAction={onShops} />
           <div className="scrollbar-thin -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
             {loyalty.map((s, i) => (
               <button
@@ -565,32 +563,8 @@ function ClientHome({
               </button>
             ))}
           </div>
-        ) : (
-          <button
-            onClick={onShops}
-            className="flex w-full items-center gap-2 rounded-2xl border border-dashed border-[#E9DDF2] bg-white px-3 py-3 text-left text-[11px] text-[#81748A]"
-          >
-            <Gift size={16} className="text-[#E91E83]" />
-            Aucune carte de fidélité pour le moment.
-          </button>
-        )}
-      </section>
-
-      {/* Promotion */}
-      <button
-        onClick={onShops}
-        className="flex w-full items-center gap-3 rounded-[22px] bg-gradient-to-br from-[#FCEAF4] to-[#F1E5FA] p-4 text-left active:scale-[.99]"
-      >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#E91E83] shadow-sm">
-          <ShoppingBag size={22} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-bold text-[#21152C]">Offres des boutiques</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#E91E83] px-3 py-2 text-[10px] font-bold text-white">
-          Voir les offres <ArrowRight size={11} />
-        </span>
-      </button>
+        </section>
+      )}
 
       {ads[0] && <AdBanner ad={ads[0]} onClick={onShops} />}
       {partnerAd && (
