@@ -479,7 +479,7 @@ function ClientHome({
       )}
 
       {/* Trois actions rapides */}
-      <section className="grid grid-cols-4 gap-2">
+      <section className="mt-2 grid grid-cols-4 gap-2">
         <Quick icon={ScanLine} label="Payer" onClick={onScan} />
         <Quick icon={Wallet} label="Recharger" onClick={onRecharge} />
         <Quick icon={Store} label="Boutiques" onClick={onShops} />
