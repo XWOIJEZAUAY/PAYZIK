@@ -1114,7 +1114,7 @@ function Caisse({
           <p className="mt-5 text-[16px] font-bold">
             {live === "connecting" ? "Connexion à l'assistant…" : "Écoute en cours..."}
           </p>
-          <p className="mt-1 text-[11.5px] text-white/70">Vous pouvez parler maintenant</p>
+
           <button
             onClick={toggleLive}
             className="mt-7 rounded-2xl border border-white/30 bg-white/10 px-6 py-2.5 text-[12px] font-bold active:scale-95"
@@ -1135,9 +1135,7 @@ function Caisse({
                 <Zap size={32} fill="currentColor" />
               </span>
             </div>
-            <p className="mt-5 max-w-[270px] text-[14px] font-bold leading-snug text-[#21152C]">
-              Bonjour ! Ajoutez vos produits à la caisse.
-            </p>
+            <p className="mt-5 text-[14px] font-bold text-[#21152C]">Ajoutez vos produits.</p>
           </div>
         )}
 
@@ -1279,9 +1277,9 @@ function Caisse({
             <button
               onClick={() => setTicketOpen(true)}
               disabled={store.cart.length === 0}
-              className="flex items-center gap-1 rounded-lg border border-[#E9DDF2] px-2.5 py-2 text-[10.5px] font-semibold text-[#21152C] disabled:opacity-30"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-[#E91E83] px-3 text-[13px] font-semibold text-white shadow-sm disabled:opacity-30"
             >
-              <Receipt size={13} /> Ticket · Payer
+              <Receipt size={14} /> Payer
             </button>
           </div>
         </div>
