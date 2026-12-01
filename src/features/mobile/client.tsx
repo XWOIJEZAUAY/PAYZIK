@@ -1,7 +1,7 @@
 /** Espace CLIENT — accueil, carte, commerces et scanner. */
 import {
   AlertCircle,
-  ArrowDownToLine,
+
   ArrowRight,
   Bell,
   Check,
@@ -260,7 +260,6 @@ export function ClientSpace({
             onRecharge={() => setTab("card")}
             onCard={() => setTab("card")}
             onShops={() => setTab("shops")}
-            onQr={() => setQrOpen(true)}
             onHistory={() => setHistoryOpen(true)}
             onPay={setPayTarget}
             onAgent={() => setAgentOpen(true)}
@@ -444,7 +443,6 @@ function ClientHome({
   onRecharge,
   onCard: _onCard,
   onShops,
-  onQr,
   onHistory,
   onPay,
   onAgent,
@@ -460,7 +458,6 @@ function ClientHome({
   onRecharge: () => void;
   onCard: () => void;
   onShops: () => void;
-  onQr: () => void;
   onHistory: () => void;
   onPay: (e: Establishment) => void;
   onAgent: () => void;
@@ -479,9 +476,9 @@ function ClientHome({
       {/* Trois actions rapides */}
       <section className="grid grid-cols-4 gap-2">
         <Quick icon={ScanLine} label="Payer" onClick={onScan} />
-        <Quick icon={ArrowDownToLine} label="Recevoir" onClick={onQr} />
         <Quick icon={Wallet} label="Recharger" onClick={onRecharge} />
         <Quick icon={Store} label="Boutiques" onClick={onShops} />
+        <Quick icon={Sparkles} label="Assistant" onClick={onAgent} />
       </section>
 
       {loyalty.length > 0 && (
@@ -666,12 +663,9 @@ function ClientCard({
       <Btn variant="primary" className="h-12 w-full" onClick={onQr}>
         <QrCode size={17} /> Afficher mon QR
       </Btn>
-      <button
-        onClick={onHistory}
-        className="w-full py-1 text-center text-[12px] font-semibold text-[#8136A8] active:opacity-70"
-      >
-        Voir mes transactions
-      </button>
+      <Btn variant="secondary" className="h-12 w-full" onClick={onHistory}>
+        <ReceiptText size={17} /> Voir mes transactions
+      </Btn>
 
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-white p-3 text-center shadow-sm">
