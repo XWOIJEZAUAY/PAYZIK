@@ -664,7 +664,7 @@ function ClientCard({
       <Btn variant="primary" className="h-12 w-full" onClick={onQr}>
         <QrCode size={17} /> Afficher mon QR
       </Btn>
-      <Btn variant="soft" className="h-12 w-full" onClick={onHistory}>
+      <Btn variant="primary" className="h-12 w-full" onClick={onHistory}>
         <ReceiptText size={17} /> Voir mes transactions
       </Btn>
 
