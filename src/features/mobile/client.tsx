@@ -9,8 +9,7 @@ import {
   ChevronRight,
   Clock3,
   CreditCard,
-  Eye,
-  EyeOff,
+
   Heart,
   MapPin,
   QrCode,
@@ -446,10 +445,10 @@ function ClientHeader({
 /* ------------------------------------------------------------------ */
 
 function ClientHome({
-  card,
+  card: _card,
   onScan,
   onRecharge,
-  onCard,
+  onCard: _onCard,
   onShops,
   onQr,
   onHistory,
@@ -480,58 +479,12 @@ function ClientHome({
   hiddenPartnerAd: string;
   onHidePartnerAd: (id: string) => void;
 }) {
-  const [hidden, setHidden] = useState(false);
   const nearby = shops.slice(0, 3);
   const loyalty = shops.filter((s) => s.promo).slice(0, 6);
   const partnerAd = partnerAds.find((a) => a.id !== hiddenPartnerAd);
 
   return (
     <div className="animate-fade-up -mt-4 space-y-4 pb-2">
-      {/* Solde — une seule carte, une seule action QR */}
-      <section className="rounded-[24px] bg-white p-4 shadow-card">
-        <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold text-[#81748A]">Solde disponible</p>
-          <button
-            onClick={onQr}
-            className="flex items-center gap-1.5 rounded-full bg-[#FCEAF4] px-3 py-1.5 text-[11px] font-semibold text-[#E91E83] active:scale-95"
-          >
-            <QrCode size={13} /> Mon QR
-          </button>
-        </div>
-
-        <div className="mt-1 flex items-end gap-2">
-          <p className="font-mono text-[32px] font-extrabold leading-none tracking-tight text-[#21152C]">
-            {hidden ? "•••• DH" : fmtDh(card?.balance_dh ?? 0)}
-          </p>
-          <button
-            onClick={() => setHidden((h) => !h)}
-            aria-label={hidden ? "Afficher le solde" : "Masquer le solde"}
-            className="mb-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#F1E5FA] text-[#8136A8] active:scale-95"
-          >
-            {hidden ? <EyeOff size={14} /> : <Eye size={14} />}
-          </button>
-        </div>
-
-        <button
-          onClick={onCard}
-          className="mt-1.5 flex items-center gap-1 font-mono text-[10.5px] text-[#81748A] active:opacity-70"
-          aria-label="Ouvrir ma carte"
-        >
-          <CreditCard size={12} /> {card?.code ?? "Carte PAYZIK"} <ChevronRight size={12} />
-        </button>
-
-        <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#E9DDF2] pt-3">
-          <button onClick={onHistory} className="text-left">
-            <p className="text-[10px] text-[#81748A]">Dépensé ce mois</p>
-            <p className="font-mono text-[13px] font-bold text-[#21152C]">{fmtDh(spending.spentMonth)}</p>
-          </button>
-          <button onClick={onCard} className="text-left">
-            <p className="text-[10px] text-[#81748A]">Rechargé</p>
-            <p className="font-mono text-[13px] font-bold text-[#8136A8]">{fmtDh(spending.toppedAll)}</p>
-          </button>
-        </div>
-      </section>
-
       {/* Trois actions rapides */}
       <section className="grid grid-cols-4 gap-2">
         <Quick icon={ScanLine} label="Payer" onClick={onScan} />
