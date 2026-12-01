@@ -62,13 +62,13 @@ export function MerchantOffers({ notify }: { notify: (m: string) => void }) {
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Ex : −20% sur les courses"
+          placeholder="Titre de l'offre"
           className="h-10 w-full rounded-xl border border-slate-200 px-3 text-[13px] outline-none focus:border-[#8136A8]"
         />
         <input
           value={discount}
           onChange={(e) => setDiscount(e.target.value)}
-          placeholder="Réduction (ex : −20%)"
+          placeholder="Réduction"
           className="h-10 w-full rounded-xl border border-slate-200 px-3 text-[13px] outline-none focus:border-[#8136A8]"
         />
         <textarea

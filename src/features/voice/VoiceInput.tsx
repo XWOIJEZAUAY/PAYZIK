@@ -265,9 +265,7 @@ export function VoiceInput({
           ) : error ? (
             <p className="mt-1 text-sm font-medium text-rose-600">{error}</p>
           ) : (
-            <p className="mt-1 text-sm text-slate-400">
-              Appuie et dis : « jouj Sidi Ali o wahed atay »
-            </p>
+            <p className="mt-1 text-sm text-slate-400">Appuie pour parler.</p>
           )}
 
           {detected.length > 0 && phase === "idle" && (

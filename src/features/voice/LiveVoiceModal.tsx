@@ -660,7 +660,7 @@ export function LiveVoiceModal({
             <input
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              placeholder="Écris ou parle… (ex. zid jouj Sidi Ali)"
+              placeholder="Écris ta commande…"
               className="h-11 flex-1 rounded-xl border bg-slate-50 px-3.5 text-sm outline-none focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
             />
             <button

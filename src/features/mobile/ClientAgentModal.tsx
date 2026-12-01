@@ -61,7 +61,6 @@ export function ClientAgentModal({
   const [status, setStatus] = useState<Status>("connecting");
   const [error, setError] = useState("");
   const [typed, setTyped] = useState("");
-  const [products, setProducts] = useState<CloudProduct[]>([]);
   const sessionRef = useRef<LiveSession | null>(null);
   const ringRef = useRef<Ringtone | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -217,7 +216,6 @@ export function ClientAgentModal({
       const res = await listPublicProducts();
       if (!alive) return;
       const cloud = res.ok ? res.data : [];
-      setProducts(cloud);
       if (!res.ok) setError("Catalogue indisponible pour l'instant.");
       if (!liveAvailable()) {
         setError("Clé Gemini manquante dans .env");
@@ -322,11 +320,9 @@ export function ClientAgentModal({
               <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F1E5FA] text-[#8136A8]">
                 <Mic size={26} />
               </span>
-              <p className="max-w-[17rem] text-sm text-slate-400">
-                Parle ou écris : « ch7al f karti ? », « chnou kayn ? », « qui vend du lait ? »…
-              </p>
-              <p className="text-[10px] text-slate-400">
-                {products.length} produit{products.length > 1 ? "s" : ""} public{products.length > 1 ? "s" : ""} disponible{products.length > 1 ? "s" : ""}.
+              <p className="text-sm font-semibold text-[#21152C]">Comment puis-je t'aider ?</p>
+              <p className="max-w-[15rem] text-[12px] text-slate-400">
+                Écris ou parle.
               </p>
             </div>
           )}
@@ -395,9 +391,7 @@ export function ClientAgentModal({
             <SendHorizontal size={16} />
           </button>
         </div>
-        <p className="pb-3 text-center text-[9.5px] text-slate-400">
-          Assistant en lecture seule — aucune action financière n'est exécutée par l'IA.
-        </p>
+        <p className="pb-3 text-center text-[9.5px] text-slate-400">Lecture seule</p>
       </div>
     </div>
   );

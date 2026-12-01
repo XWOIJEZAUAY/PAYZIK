@@ -417,21 +417,25 @@ function MerchantHome({
         ))}
       </section>
 
-      <section className="grid grid-cols-2 gap-2 pb-16">
+      <button
+        onClick={() => setTab("caisse")}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#E91E83] text-[15px] font-semibold text-white shadow-sm active:scale-[.99]"
+      >
+        <ScanLine size={17} /> Ouvrir la caisse
+      </button>
+
+      <section className="grid grid-cols-3 gap-2">
         {sections.map((s, i) => (
           <button
             key={s.id}
             onClick={() => setTab(s.id)}
-            className="animate-fade-up flex items-center gap-2.5 rounded-2xl bg-white p-3 text-left shadow-sm active:scale-[.98]"
+            className="animate-fade-up flex flex-col items-center gap-1.5 rounded-2xl bg-white p-2.5 text-center shadow-sm active:scale-[.98]"
             style={{ animationDelay: `${i * 45}ms`, animationFillMode: "both" }}
           >
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${s.tone}`}>
-              <s.icon size={17} />
+            <span className={`flex h-8 w-8 items-center justify-center rounded-xl ${s.tone}`}>
+              <s.icon size={16} />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] font-bold text-[#21152C]">{s.label}</span>
-            </span>
-            <ChevronRight size={14} className="shrink-0 text-[#A08BAE]" />
+            <span className="w-full truncate text-[10.5px] font-semibold text-[#21152C]">{s.label}</span>
           </button>
         ))}
       </section>
@@ -507,12 +511,6 @@ function MerchantHome({
         )}
       </section>
 
-      <button
-        onClick={() => setTab("caisse")}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#E91E83] to-[#F43F9E] text-[12px] font-bold text-white shadow-sm active:scale-[.99]"
-      >
-        <ScanLine size={17} /> Ouvrir la caisse
-      </button>
     </div>
   );
 }
