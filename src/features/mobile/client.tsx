@@ -194,7 +194,7 @@ export function ClientSpace({
   const [agentOpen, setAgentOpen] = useState(false);
   const name = user.name ?? card?.name ?? "Client";
   const network = useRealNetwork();
-  const { ratings, rate } = useShopRatings();
+  const { ratings } = useShopRatings();
 
   // Les boutiques évaluées remontent en tête, la meilleure note en premier.
   const shops = useMemo(() => {
@@ -208,10 +208,6 @@ export function ClientSpace({
     );
   }, [network.shops, ratings]);
 
-  const rateShop = (shop: Establishment, value: number) => {
-    rate(shop.id, value);
-    notify(`Évaluation enregistrée pour ${shop.name}.`);
-  };
 
   const pay = async (target: Establishment, amount: number): Promise<string | null> => {
     if (!card) return "Aucune carte PAYZIK sur ce compte.";
@@ -270,7 +266,6 @@ export function ClientSpace({
             onAgent={() => setAgentOpen(true)}
             spending={spending}
             shops={shops}
-            onRate={(e, value) => rateShop(e, value)}
             ads={network.ads}
             partnerAds={network.partnerAds}
             hiddenPartnerAd={hiddenPartnerAd}
@@ -294,7 +289,6 @@ export function ClientSpace({
             onCatalog={openCatalog}
             notify={notify}
             shops={shops}
-            onRate={(e, value) => rateShop(e, value)}
             ads={network.ads}
           />
         )}
@@ -456,7 +450,6 @@ function ClientHome({
   onAgent,
   spending,
   shops,
-  onRate,
   ads,
   partnerAds,
   hiddenPartnerAd,
@@ -473,13 +466,11 @@ function ClientHome({
   onAgent: () => void;
   spending: SpendingSummary;
   shops: Establishment[];
-  onRate: (e: Establishment, value: number) => void;
   ads: Ad[];
   partnerAds: PartnerAd[];
   hiddenPartnerAd: string;
   onHidePartnerAd: (id: string) => void;
 }) {
-  const nearby = shops.slice(0, 3);
   const loyalty = shops.filter((s) => s.promo).slice(0, 6);
   const partnerAd = partnerAds.find((a) => a.id !== hiddenPartnerAd);
 
@@ -544,18 +535,13 @@ function ClientHome({
         )}
       </section>
 
-      {/* Boutiques */}
-      <section className="space-y-2">
-        <SectionHead title="Boutiques" action="Voir tout" onAction={onShops} />
-        {nearby.map((e) => (
-          <ShopRow
-            key={e.id}
-            e={e}
-            onPay={() => onPay(e)}
-            onRate={(value) => onRate(e, value)}
-          />
-        ))}
-      </section>
+      <button
+        onClick={onShops}
+        className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3 text-[12px] font-semibold text-[#21152C] shadow-sm active:scale-[.99]"
+      >
+        <span>Voir les boutiques</span>
+        <span className="text-[#81748A]">{shops.length}</span>
+      </button>
 
       <button
         onClick={onAgent}
@@ -599,7 +585,6 @@ function Quick({
 
 function RatingStars({
   value,
-  onRate,
   small = false,
 }: {
   value: number;
@@ -609,68 +594,17 @@ function RatingStars({
   const size = small ? 10 : 12;
   return (
     <span className="inline-flex items-center gap-0.5" aria-label={`Note ${value} sur 5`}>
-      {[1, 2, 3, 4, 5].map((n) =>
-        onRate ? (
-          <button
-            key={n}
-            type="button"
-            onClick={() => onRate(n)}
-            aria-label={`Donner ${n} étoile${n > 1 ? "s" : ""}`}
-            className="active:scale-90"
-          >
-            <Star
-              size={size}
-              className={n <= value ? "fill-amber-400 text-amber-400" : "text-[#D9CFE1]"}
-            />
-          </button>
-        ) : (
-          <Star
-            key={n}
-            size={size}
-            className={n <= value ? "fill-amber-400 text-amber-400" : "text-[#D9CFE1]"}
-          />
-        ),
-      )}
-      {value > 0 && <span className="ml-0.5 text-[9px] font-bold text-[#81748A]">{value.toFixed(1)}</span>}
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          size={size}
+          className={n <= value ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#E9DDF2]'}
+        />
+      ))}      {value > 0 && <span className="ml-0.5 text-[9px] font-bold text-[#81748A]">{value.toFixed(1)}</span>}
     </span>
   );
 }
 
-function ShopRow({
-  e,
-  onPay,
-  onRate,
-}: {
-  e: Establishment;
-  onPay: () => void;
-  onRate: (value: number) => void;
-}) {
-  const Icon = KIND_ICON[e.kind];
-  return (
-    <div className="flex items-center gap-2.5 rounded-xl border border-[#E9DDF2] bg-white p-2.5 shadow-sm">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F1E5FA] text-[#E91E83]">
-        <Icon size={17} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[12.5px] font-bold text-[#21152C]">{displayShopName(e.name)}</p>
-        {e.district ? (
-          <p className="flex items-center gap-1 text-[10px] text-[#81748A]">
-            <MapPin size={10} /> {e.district}
-          </p>
-        ) : null}
-        <div className="mt-0.5">
-          <RatingStars value={e.rating} onRate={onRate} small />
-        </div>
-      </div>
-      <button
-        onClick={onPay}
-        className="shrink-0 rounded-lg bg-[#E91E83] px-3 py-2 text-[11px] font-bold text-white active:scale-95"
-      >
-        Payer
-      </button>
-    </div>
-  );
-}
 
 function AdBanner({ ad, onClick }: { ad: Ad; onClick: () => void }) {
   return (
@@ -768,14 +702,12 @@ function ClientShops({
   onCatalog,
   notify,
   shops,
-  onRate,
   ads,
 }: {
   onPay: (e: Establishment) => void;
   onCatalog: (shopId: string) => void;
   notify: (m: string) => void;
   shops: Establishment[];
-  onRate: (e: Establishment, value: number) => void;
   ads: Ad[];
 }) {
   const [q, setQ] = useState("");
@@ -1038,7 +970,6 @@ function ClientShops({
                     index={i}
                     onPay={() => onPay(establishment)}
                     onCatalog={() => onCatalog(establishment.id)}
-                    onRate={(value) => onRate(establishment, value)}
                   />
                 ))}
               </div>
@@ -1055,13 +986,11 @@ function ShopCard({
   index,
   onPay,
   onCatalog,
-  onRate,
 }: {
   e: Establishment;
   index: number;
   onPay: () => void;
   onCatalog: () => void;
-  onRate: (value: number) => void;
 }) {
   const Icon = KIND_ICON[e.kind];
   const location = [e.district, e.city].filter(Boolean).join(", ");
@@ -1097,7 +1026,7 @@ function ShopCard({
           </p>
         )}
         <div className="mt-1">
-          <RatingStars value={e.rating} onRate={onRate} small />
+          <RatingStars value={e.rating} small />
         </div>
         <div className="mt-2 flex items-center gap-1.5">
           <button
